@@ -492,6 +492,124 @@ PRESETS.push(
 );
 
 /* =====================================================================================
+   5b. FORCES: build a set-up from masses, pins, springs, rods, ropes and pushes, then run it.
+   Every force on every object is worked out each step and drawn as a free body diagram.
+   ===================================================================================== */
+const MTYPES = ['spring', 'rod', 'rope'], FCOL = { W: C.coral, N: C.teal, f: C.pink, Fs: C.gold, T: C.violet, D: C.dim, F: C.sky };
+const mrad = b => b.fixed ? .16 : clamp(.3 * Math.cbrt(b.m), .2, .9), n3 = x => String(+(+x).toPrecision(3));
+const ME = KINDS.mech = {
+  name: 'FORCES', hint: 'Drag an object to move it. Drag the background to look around, scroll to zoom',
+  valid: spec => Array.isArray(spec.bodies) && spec.bodies.length >= 1 && spec.bodies.length <= 24 && spec.bodies.every(q => q && typeof q.x === 'number' && typeof q.y === 'number' && isFinite(q.x + q.y)),
+  buttons: [['RUN / PAUSE', st => ME.run(st, !st.run)], ['RESET', st => ME.reset(st)], ['ZOOM +', st => zoomView(st, .7)], ['ZOOM -', st => zoomView(st, 1 / .7)], ['FIT', st => ME.home(st)]],
+  init(st, spec) { st.lab = !!spec.lab; st.ky = 1; st.ver = 0; st.tool = 'move'; st.grab = null; st.pan = null; st.snap = .25; st.show = new Set(Array.isArray(spec.show) ? spec.show.map(String) : ['forces', 'values']); ME.load(st, spec); ME.home(st); if (spec.run) ME.run(st, true) },
+  load(st, spec) {
+    const bodies = [], by = {}, links = [], forces = [];
+    (Array.isArray(spec.bodies) ? spec.bodies : []).slice(0, 24).forEach((q, i) => { if (!q || !isFinite(q.x + q.y)) return; const id = String(q.id != null ? q.id : LET[i]).slice(0, 3); if (by[id]) return; by[id] = { id, x: +q.x, y: +q.y, m: num(q.m, 1, .05, 1000), fixed: !!q.fixed, vx: num(q.vx, 0, -100, 100), vy: num(q.vy, 0, -100, 100) }; bodies.push(by[id]) });
+    (Array.isArray(spec.links) ? spec.links : []).slice(0, 40).forEach(l => { const a = l && by[String(l.a)], b = l && by[String(l.b)]; if (!a || !b || a === b || !MTYPES.includes(l.type)) return; links.push({ type: l.type, a, b, k: num(l.k, 20, .1, 5000), len: num(l.len, Math.hypot(b.x - a.x, b.y - a.y), .05, 200), c: num(l.c, 0, 0, 100) }) });
+    (Array.isArray(spec.forces) ? spec.forces : []).slice(0, 16).forEach(f => { const on = f && by[String(f.on)]; if (on && !on.fixed) forces.push({ on, fx: num(f.fx, 0, -1e4, 1e4), fy: num(f.fy, 0, -1e4, 1e4), label: String(f.label || 'F').slice(0, 8) }) });
+    st.g = num(spec.gravity, 9.8, 0, 30); st.ground = spec.ground !== false; st.mu = num(spec.mu, .3, 0, 2); st.drag = num(spec.drag, 0, 0, 5);
+    if (st.ground) bodies.forEach(b => { if (!b.fixed && b.y < mrad(b)) b.y = mrad(b) });
+    st.m = { bodies, links, forces }; st.T = 0; st.run = false; st.sel = null; st.pend = null; st.start = null; st.ver++; ME.scale(st);
+  },
+  save: st => ({ bodies: st.m.bodies.map(b => ({ id: b.id, x: +b.x.toFixed(4), y: +b.y.toFixed(4), m: b.m, fixed: b.fixed, vx: +b.vx.toFixed(4), vy: +b.vy.toFixed(4) })), links: st.m.links.map(l => ({ type: l.type, a: l.a.id, b: l.b.id, k: l.k, len: +l.len.toFixed(4), c: l.c })), forces: st.m.forces.map(f => ({ on: f.on.id, fx: f.fx, fy: f.fy, label: f.label })), gravity: st.g, ground: st.ground, mu: st.mu, drag: st.drag, show: [...st.show] }),
+  run(st, on) { if (on && !st.T) st.start = ME.save(st); st.run = !!on; st.ver++ },
+  reset(st) { const s = st.start, sel = st.sel, show = st.show; if (s) { const pick = sel && (sel.kind === 'body' ? ['bodies', st.m.bodies.indexOf(sel.ref)] : sel.kind === 'link' ? ['links', st.m.links.indexOf(sel.ref)] : ['forces', st.m.forces.indexOf(sel.ref)]); ME.load(st, s); st.show = show; if (pick && st.m[pick[0]][pick[1]]) st.sel = { kind: sel.kind, ref: st.m[pick[0]][pick[1]] } } st.T = 0; st.run = false; st.ver++ },
+  home(st) { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; st.m.bodies.forEach(b => { const r = mrad(b) + .6; x0 = Math.min(x0, b.x - r); x1 = Math.max(x1, b.x + r); y0 = Math.min(y0, b.y - r); y1 = Math.max(y1, b.y + r) });
+    if (!isFinite(x0)) { x0 = -6; x1 = 6; y0 = 0; y1 = 6 } if (st.ground) y0 = Math.min(y0, -.6); st.s = Math.max((x1 - x0) / (st.W * .62), (y1 - y0) / (st.H * .62), 6 / st.W); st.cx = (x0 + x1) / 2; st.cy = (y0 + y1) / 2; st.ver++ },
+  wheel(st, dy) { zoomView(st, Math.exp(clamp(dy, -60, 60) * .004), st.ptr) },
+  scale(st) { let top = 5; st.m.bodies.forEach(b => { if (!b.fixed) top = Math.max(top, b.m * st.g, ...(b.fl || []).map(f => Math.hypot(f.x, f.y))) }); st.m.forces.forEach(f => { top = Math.max(top, Math.hypot(f.fx, f.fy)) }); st.fs = 2.4 / top },   // metres of arrow for each newton
+  hit(st, q) { const v = view(st), M = st.m; let best = null, bd = Infinity;
+    M.forces.forEach(f => { const d = Math.hypot(v.X(f.on.x + f.fx * st.fs) - q.x, v.Y(f.on.y + f.fy * st.fs) - q.y); if (d < 7 && d < bd) { bd = d; best = { kind: 'force', ref: f } } }); if (best) return best;
+    M.bodies.forEach(b => { const d = Math.hypot(v.X(b.x) - q.x, v.Y(b.y) - q.y); if (d < Math.max(8, mrad(b) / st.s + 3) && d < bd) { bd = d; best = { kind: 'body', ref: b } } }); if (best) return best;
+    M.links.forEach(l => { const ax = v.X(l.a.x), ay = v.Y(l.a.y), bx = v.X(l.b.x), by = v.Y(l.b.y), L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = clamp(((q.x - ax) * (bx - ax) + (q.y - ay) * (by - ay)) / L2, 0, 1), d = Math.hypot(ax + (bx - ax) * t - q.x, ay + (by - ay) * t - q.y); if (d < 6 && d < bd) { bd = d; best = { kind: 'link', ref: l } } });
+    return best },
+  at(st, q, free) { const v = view(st), sn = x => free ? x : R(x / st.snap) * st.snap; return { x: sn(v.x(q.x)), y: sn(v.y(q.y)) } },
+  addBody(st, q, fixed) { const M = st.m; if (M.bodies.length >= 24) return null; const w = ME.at(st, q), used = new Set(M.bodies.map(b => b.id)), b = { id: [...LET].find(l => !used.has(l)), x: w.x, y: w.y, m: 1, fixed: !!fixed, vx: 0, vy: 0 }; if (st.ground && !fixed) b.y = Math.max(b.y, mrad(b)); M.bodies.push(b); return b },
+  remove(st, h) { const M = st.m; if (h.kind === 'body') { M.bodies = M.bodies.filter(b => b !== h.ref); M.links = M.links.filter(l => l.a !== h.ref && l.b !== h.ref); M.forces = M.forces.filter(f => f.on !== h.ref) } else if (h.kind === 'link') M.links = M.links.filter(l => l !== h.ref); else M.forces = M.forces.filter(f => f !== h.ref); st.sel = null; st.pend = null; st.grab = null; st.ver++ },
+  tool(st, t) { st.tool = t; st.pend = null; st.ver++ },
+  down(st, q) { const h = ME.hit(st, q), t = st.tool, M = st.m; st.ver++;
+    if (t === 'move') { if (h) { st.sel = h; if (h.kind !== 'link') st.grab = h } else { st.sel = null; st.pan = [q.x, q.y, st.cx, st.cy] } return }
+    if (t === 'erase') { if (h) ME.remove(st, h); return }
+    if (t === 'mass' || t === 'pin') { if (h && h.kind === 'body') { st.sel = h; return } const b = ME.addBody(st, q, t === 'pin'); if (b) st.sel = { kind: 'body', ref: b }; return }
+    if (t === 'force') { const b = h && h.kind === 'body' ? h.ref : null; if (!b || b.fixed || M.forces.length >= 16) return; const f = { on: b, fx: 0, fy: 0, label: 'F' }; M.forces.push(f); st.sel = { kind: 'force', ref: f }; st.grab = { kind: 'force', ref: f, fresh: true }; return }
+    const b = h && h.kind === 'body' ? h.ref : ME.addBody(st, q, true); if (!b) return;   // a spring, rod or rope: from one object to another; empty space becomes a pin
+    if (st.pend && st.pend !== b) { if (M.links.length < 40 && !(st.pend.fixed && b.fixed)) { const l = { type: t, a: st.pend, b, k: 20, len: Math.max(.05, Math.hypot(b.x - st.pend.x, b.y - st.pend.y)), c: 0 }; M.links.push(l); st.sel = { kind: 'link', ref: l } } st.pend = null } else st.pend = b },
+  drag(st, q) { const g = st.grab; st.ver++;
+    if (g && g.kind === 'body') { const b = g.ref, w = ME.at(st, q, st.run || st.T > 0); b.x = w.x; b.y = st.ground && !b.fixed ? Math.max(w.y, mrad(b)) : w.y; b.vx = b.vy = 0;
+      if (!st.T) st.m.links.forEach(l => { if (l.type !== 'spring' && (l.a === b || l.b === b)) l.len = Math.max(.05, Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y)) }) }   // before it runs, rods and ropes follow what you drag
+    else if (g) { const f = g.ref, v = view(st); f.fx = R((v.x(q.x) - f.on.x) / st.fs * 2) / 2; f.fy = R((v.y(q.y) - f.on.y) / st.fs * 2) / 2 }
+    else if (st.pan) { st.cx = st.pan[2] - (q.x - st.pan[0]) * st.s; st.cy = st.pan[3] + (q.y - st.pan[1]) * st.s } },
+  up(st) { const g = st.grab; if (g && g.kind === 'force' && Math.hypot(g.ref.fx, g.ref.fy) < .5 && g.fresh) ME.remove(st, g); st.grab = null; st.pan = null; st.ver++ },
+  step(st, dt) { if (st.run) ME.sim(st, Math.min(dt, .05)) },
+  sim(st, dt, quiet) { const n = clamp(Math.round(dt * 1200), 1, 60), M = st.m; M.bodies.forEach(b => { b.acc = new Map() }); for (let k = 0; k < n; k++) ME.sub(st, dt / n, 1 / n);
+    M.bodies.forEach(b => { b.fl = [...b.acc.values()]; b.acc = null; if (!quiet && !b.fixed) { (b.tr || (b.tr = [])).push([b.x, b.y]); if (b.tr.length > 260) b.tr.shift() } }); if (!quiet) { st.T += dt; st.ver++ } },
+  sub(st, h, w) {   // one small step: add up the forces, move, then make rods, ropes, the ground and touching objects hold
+    const M = st.m, held = st.grab && st.grab.kind === 'body' ? st.grab.ref : null, inv = b => b.fixed || b === held ? 0 : 1 / b.m, h2 = h * h;
+    const note = (b, key, t, name, fx, fy) => { if (b.fixed) return; let e = b.acc.get(key); if (!e) b.acc.set(key, e = { t, name, x: 0, y: 0 }); e.x += fx * w; e.y += fy * w }, push = (b, key, t, name, fx, fy) => { b.fx += fx; b.fy += fy; note(b, key, t, name, fx, fy) };
+    M.bodies.forEach(b => { b.fx = 0; b.fy = 0; b.ox = b.x; b.oy = b.y; b.nc = 0; if (st.g) push(b, 'W', 'W', 'W', 0, -b.m * st.g); if (st.drag) push(b, 'D', 'D', 'D', -st.drag * b.vx, -st.drag * b.vy) });
+    M.forces.forEach(f => push(f.on, f, 'F', f.label, f.fx, f.fy));
+    M.links.forEach(l => { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1e-9; l.lam = 0; if (l.type !== 'spring') return; const ux = dx / d, uy = dy / d, F = l.k * (d - l.len) + l.c * ((l.b.vx - l.a.vx) * ux + (l.b.vy - l.a.vy) * uy); push(l.a, l, 'Fs', 'Fs', ux * F, uy * F); push(l.b, l, 'Fs', 'Fs', -ux * F, -uy * F) });
+    M.bodies.forEach(b => { if (!inv(b)) { b.vx = b.vy = 0; return } b.vx += b.fx / b.m * h; b.vy += b.fy / b.m * h; b.x += b.vx * h; b.y += b.vy * h });
+    const touch = new Map();
+    for (let it = 0; it < 6; it++) {
+      M.links.forEach(l => { if (l.type === 'spring') return; const a = l.a, b = l.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-9, err = d - l.len, wa = inv(a), wb = inv(b); if ((l.type === 'rope' && err <= 0) || !(wa + wb)) return; const c = err / (wa + wb), ux = dx / d, uy = dy / d; a.x += ux * c * wa; a.y += uy * c * wa; b.x -= ux * c * wb; b.y -= uy * c * wb; l.lam += c });
+      for (let i = 0; i < M.bodies.length; i++) for (let j = i + 1; j < M.bodies.length; j++) { const a = M.bodies[i], b = M.bodies[j], wa = inv(a), wb = inv(b); if (!(wa + wb) || (a.fixed && b.fixed)) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-9, over = mrad(a) + mrad(b) - d; if (over <= 0 || a.fixed || b.fixed) continue;
+        const c = over / (wa + wb), ux = dx / d, uy = dy / d, k = a.id + '|' + b.id, e = touch.get(k) || { a, b, x: 0, y: 0 }; a.x -= ux * c * wa; a.y -= uy * c * wa; b.x += ux * c * wb; b.y += uy * c * wb; e.x += ux * c; e.y += uy * c; touch.set(k, e) }
+      if (st.ground) M.bodies.forEach(b => { const pen = mrad(b) - b.y; if (inv(b) && pen > 0) { b.y += pen; b.nc += pen } });
+    }
+    M.links.forEach(l => { if (l.type === 'spring' || !l.lam) return; const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1e-9, F = l.lam / h2; note(l.a, l, 'T', 'T', dx / d * F, dy / d * F); note(l.b, l, 'T', 'T', -dx / d * F, -dy / d * F) });
+    touch.forEach(e => { note(e.a, 'c' + e.b.id, 'N', 'N', -e.x / h2, -e.y / h2); note(e.b, 'c' + e.a.id, 'N', 'N', e.x / h2, e.y / h2) });
+    M.bodies.forEach(b => { if (!inv(b)) return; if (b.nc > 0) { const cap = st.mu * b.nc, fr = clamp(b.ox - b.x, -cap, cap); b.x += fr; note(b, 'N', 'N', 'N', 0, b.m * b.nc / h2); if (Math.abs(fr) > 1e-12) note(b, 'f', 'f', 'f', b.m * fr / h2, 0) } b.vx = (b.x - b.ox) / h; b.vy = (b.y - b.oy) / h });
+  },
+  probe(st) { const M = st.m, keep = M.bodies.map(b => [b.x, b.y, b.vx, b.vy]); ME.sim(st, 1 / 60, true); M.bodies.forEach((b, i) => { b.x = keep[i][0]; b.y = keep[i][1]; b.vx = keep[i][2]; b.vy = keep[i][3] }) },   // the forces at this instant, without moving anything
+  energy(st) { let ke = 0, pe = 0; st.m.bodies.forEach(b => { if (b.fixed) return; ke += .5 * b.m * (b.vx * b.vx + b.vy * b.vy); pe += b.m * st.g * b.y }); st.m.links.forEach(l => { if (l.type === 'spring') { const e = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y) - l.len; pe += .5 * l.k * e * e } }); return { ke, pe } },
+  sig: st => st.ver + ' ' + (st.ptr ? R(st.ptr.x) + ',' + R(st.ptr.y) : ''),
+  draw(st, px) {
+    drawGrid(st, px); const v = view(st), M = st.m, W = st.W, H = st.H, show = k => st.show.has(k), S = b => [v.X(b.x), v.Y(b.y)], is = x => st.sel && st.sel.ref === x;
+    if (!st.T && st.pv !== st.ver) { ME.probe(st); st.pv = st.ver } if (!st.T && !st.grab) ME.scale(st);
+    const used = [], label = (s, x, y, col) => { const w = s.length * 8 + 4; x = clamp(x, w / 2 + 1, W - w / 2 - 1); let yy = y; for (const d of [0, -14, 14, -28, 28, -42, 42]) { yy = clamp(y + d, 2, H - 12); if (!used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - yy) < 14)) break } used.push([x, yy, w]); px.tag(s, x, yy, col) };   // labels step aside for each other
+    if (st.ground) { const y = R(v.Y(0)); if (y < H && y > -8) { px.rect(0, y, W, 2, C.dim); for (let x = 4; x < W + 8; x += 8) px.line(x, y + 3, x - 5, y + 8, C.line) } }
+    if (show('trail')) M.bodies.forEach((b, i) => (b.tr || []).forEach((q, k) => { if (k % 2) px.rect(v.X(q[0]), v.Y(q[1]), 1, 1, PAL[i % PAL.length]) }));
+    M.links.forEach(l => { const a = S(l.a), b = S(l.b), d = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y), on = is(l);
+      if (l.type === 'spring') { const e = d - l.len; px.zig(a[0], a[1], b[0], b[1], on ? C.ink : e > .03 ? C.coral : e < -.03 ? C.sky : C.gold, clamp(R(l.len * 4), 6, 20), 4) }
+      else if (l.type === 'rod') px.line(a[0], a[1], b[0], b[1], on ? C.ink : C.dim, 3); else px.line(a[0], a[1], b[0], b[1], on ? C.ink : C.violet, 1, d < l.len - 1e-3 ? 2 : 0) });
+    if (st.pend && st.ptr) { const a = S(st.pend); px.line(a[0], a[1], st.ptr.x, st.ptr.y, C.gold, 1, 2) }
+    const hot = st.ptr && !st.grab ? ME.hit(st, st.ptr) : null, arrows = [];
+    M.bodies.forEach((b, i) => { const o = S(b), r = Math.max(3, R(mrad(b) / st.s)), on = is(b) || (hot && hot.ref === b) || st.pend === b;
+      if (b.fixed) { px.box(o[0] - 4, o[1] - 4, 9, 9, on ? C.ink : C.dim); return }
+      px.disc(o[0], o[1], r + 1, on ? C.ink : C.dark); px.disc(o[0], o[1], r, PAL[i % PAL.length]); if (r >= 6) px.text(b.id, o[0], o[1] - 3, C.dark, 'c'); else px.text(b.id, o[0], o[1] - r - 11, C.ink, 'c');
+      if (show('values')) label(n3(b.m) + 'kg', o[0], o[1] + r + 5, C.dim);
+      let nx = 0, ny = 0; (b.fl || []).forEach(f => { nx += f.x; ny += f.y; if (show('forces') || f.t === 'F') arrows.push([o, f.x, f.y, FCOL[f.t], f.name, 2]) });
+      if (show('net')) arrows.push([o, nx, ny, C.ink, 'NET', 1]);
+      if (show('velocity') && Math.hypot(b.vx, b.vy) > .05) { const k = .25 / st.s; px.arrow(o[0], o[1], o[0] + b.vx * k, o[1] - b.vy * k, '#9be05a', 1); px.text('v ' + n3(Math.hypot(b.vx, b.vy)), o[0] + b.vx * k, o[1] - b.vy * k - 10, '#9be05a', 'c') } });
+    arrows.forEach(([o, fx, fy, col, name, t]) => { const mag = Math.hypot(fx, fy); if (mag < .05) return; const k = st.fs / st.s, tx = o[0] + fx * k, ty = o[1] - fy * k, L = Math.hypot(tx - o[0], ty - o[1]) || 1, s = show('values') ? name + ' ' + n3(mag) + 'N' : name; px.arrow(o[0], o[1], tx, ty, col, t); label(s, tx + (tx - o[0]) / L * (s.length * 4 + 6) * Math.abs(tx - o[0]) / L, ty + (ty - o[1]) / L * 10 - 4, col) });
+    if (st.tool === 'move' || st.tool === 'force') M.forces.forEach(f => { const o = S(f.on), k = st.fs / st.s; px.box(o[0] + f.fx * k - 2, o[1] - f.fy * k - 2, 5, 5, is(f) ? C.ink : C.sky) });
+    const notes = []; if (st.T || st.run) notes.push(['TIME ' + st.T.toFixed(2) + 's', C.ink]); if (show('energy')) { const e = ME.energy(st); notes.push(['MOVING ' + n3(e.ke) + 'J  STORED ' + n3(e.pe) + 'J  TOTAL ' + n3(e.ke + e.pe) + 'J', C.gold]) }
+    notes.forEach((n, k) => px.tag(n[0].slice(0, Math.floor((W - 8) / 8)), 3, 4 + k * 12, n[1], 'l'));
+    const free = M.bodies.filter(b => !b.fixed), fb = st.sel && st.sel.kind === 'body' && !st.sel.ref.fixed ? st.sel.ref : st.sel && st.sel.kind === 'force' ? st.sel.ref.on : free.length === 1 ? free[0] : null;
+    if (fb && fb.fl && W > 300) {   // a free body diagram of the chosen object, in the corner
+      const bw = 150, bh = 132, x0 = W - bw - 5, y0 = 30, cx = x0 + bw / 2, cy = y0 + bh / 2 + 2, top = Math.max(.05, ...fb.fl.map(f => Math.hypot(f.x, f.y))), put = [];
+      px.box(x0, y0, bw, bh, C.bg, C.line); px.text('FORCES ON ' + fb.id, x0 + 5, y0 + 5, C.dim);
+      const lab2 = (s, x, y, col) => { const w = s.length * 8; x = clamp(x, x0 + w / 2 + 3, x0 + bw - w / 2 - 3); let yy = y; for (const d of [0, -11, 11, -22, 22]) { yy = clamp(y + d, y0 + 17, y0 + bh - 24); if (!put.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + 2 && Math.abs(u[1] - yy) < 10)) break } put.push([x, yy, w]); px.text(s, x, yy, col, 'c') };
+      let nx = 0, ny = 0; fb.fl.forEach(f => { const mag = Math.hypot(f.x, f.y); nx += f.x; ny += f.y; if (mag < .05) return; const k = 34 / top, tx = cx + f.x * k, ty = cy - f.y * k, L = Math.hypot(tx - cx, ty - cy) || 1, s = f.name + ' ' + n3(mag), ux = (tx - cx) / L, uy = (ty - cy) / L; px.arrow(cx, cy, tx, ty, FCOL[f.t], 2); lab2(s, tx + ux * (s.length * 4 + 5) * Math.abs(ux), ty + uy * 9 - 4 + (Math.abs(ux) > .8 ? -9 : 0), FCOL[f.t]) });
+      px.disc(cx, cy, 3, C.ink); const net = Math.hypot(nx, ny); px.text(net < .05 ? 'BALANCED' : 'NET ' + n3(net) + 'N', x0 + 5, y0 + bh - 12, net < .05 ? C.teal : C.ink) }
+    if (st.lab && st.tool !== 'move') px.tag({ mass: 'CLICK TO PLACE A MASS', pin: 'CLICK TO PLACE A FIXED PIN', spring: 'CLICK TWO OBJECTS TO JOIN THEM WITH A SPRING', rod: 'CLICK TWO OBJECTS TO JOIN THEM WITH A ROD', rope: 'CLICK TWO OBJECTS TO JOIN THEM WITH A ROPE', force: 'PRESS ON A MASS AND DRAG OUT A FORCE', erase: 'CLICK ANYTHING TO REMOVE IT' }[st.tool] || '', W / 2, H - 26, C.gold);
+  }
+};
+const MB = (id, x, y, m, more) => Object.assign({ id, x, y, m: m || 1 }, more), PIN = (id, x, y) => ({ id, x, y, fixed: true });
+const MECHS = {
+  SPRING: { bodies: [PIN('P', 0, 6), MB('A', 0, 2.8, 1)], links: [{ type: 'spring', a: 'P', b: 'A', k: 30, len: 2 }] },
+  PENDULUM: { bodies: [PIN('P', 0, 6), MB('A', 3, 4, 1)], links: [{ type: 'rod', a: 'P', b: 'A' }] },
+  DOUBLE: { bodies: [PIN('P', 0, 7), MB('A', 2.4, 7, 1), MB('B', 4.8, 7, 1)], links: [{ type: 'rod', a: 'P', b: 'A' }, { type: 'rod', a: 'A', b: 'B' }], show: ['forces', 'trail'] },
+  COUPLED: { gravity: 0, ground: false, bodies: [PIN('P', -6, 3), MB('A', -3, 3, 1), MB('B', 2, 3, 1), PIN('Q', 6, 3)], links: [{ type: 'spring', a: 'P', b: 'A', k: 20, len: 4 }, { type: 'spring', a: 'A', b: 'B', k: 20, len: 4 }, { type: 'spring', a: 'B', b: 'Q', k: 20, len: 4 }] },
+  'PUSH BOX': { mu: .4, bodies: [MB('A', -4, 0, 2)], forces: [{ on: 'A', fx: 12, fy: 0, label: 'PUSH' }], show: ['forces', 'values', 'net'] },
+  HANGING: { bodies: [PIN('P', -3, 7), PIN('Q', 3, 7), MB('A', 0, 4.5, 1), MB('B', 0, 2.5, 2)], links: [{ type: 'spring', a: 'P', b: 'A', k: 40, len: 3 }, { type: 'spring', a: 'Q', b: 'A', k: 40, len: 3 }, { type: 'rope', a: 'A', b: 'B' }] },
+  THROW: { bodies: [MB('A', -7, 0, 1, { vx: 7, vy: 10 })], show: ['forces', 'velocity', 'trail'] },
+  EMPTY: { bodies: [] } };
+PRESETS.push({ cat: 'PHYSICS', title: 'Mass on a spring', kind: 'mech', bodies: MECHS.SPRING.bodies, links: MECHS.SPRING.links, show: ['forces', 'values'], run: true, caption: 'The spring force and the weight change places as the mass bounces. Drag the mass to start it again.' },
+  { cat: 'PHYSICS', title: 'Pushing a box', kind: 'mech', bodies: MECHS['PUSH BOX'].bodies, forces: MECHS['PUSH BOX'].forces, mu: .4, show: ['forces', 'values', 'net'], run: true, caption: 'Push, friction, weight and the normal force on one box. The net force is what speeds it up.' });
+
+/* =====================================================================================
    7. The pop-up lab.
    ===================================================================================== */
 const KEY = 'cortex.maths.v1'; let LS = {}; try { LS = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { LS = {} }
@@ -499,10 +617,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(LS)) } catch
 const EX2 = [['y = a x^2 + b x + c', 'a = 1', 'b = 0', 'c = -4'], ['x^2 + y^2 = 25', 'y = x + 1'], ['y = sin(x)', 'y = cos(x)', 'y = tan(x)'], ['f(x) = x^3 - 3x', "y = f'(x)"], ['y < 6 - x', 'y >= x^2/4 - 3'], ['r = 6 sin(3 theta)'], ['(5cos(t), 3sin(2t))'], ['y = 2^x', 'y = log(x, 2)', 'y = x'], ['y = |x^2 - 4|', '(2, 0)', '(-2, 0)'], ['x^2/16 - y^2/9 = 1', 'y = 3x/4', 'y = -3x/4']];
 const EX3 = [['sin(x) cos(y)'], ['(x^2 - y^2) / 4'], ['a sin(sqrt(x^2 + y^2))', 'a = 1'].slice(0, 1), ['4 exp(-(x^2 + y^2) / 6)'], ['x y / 5', '0'], ['sqrt(25 - x^2 - y^2)']];
 const SHAPES = { TRIANGLE: { points: [{ id: 'A', x: -4, y: -2 }, { id: 'B', x: 4, y: -2 }, { id: 'C', x: -1, y: 3 }], polygons: [['A', 'B', 'C']] }, 'RIGHT TRI': { points: [{ id: 'A', x: 0, y: 0 }, { id: 'B', x: 4, y: 0 }, { id: 'C', x: 0, y: 3 }], polygons: [['A', 'B', 'C']] }, SQUARE: { points: [{ id: 'A', x: -2, y: -2 }, { id: 'B', x: 2, y: -2 }, { id: 'C', x: 2, y: 2 }, { id: 'D', x: -2, y: 2 }], polygons: [[...'ABCD']] }, PENTAGON: { points: reg(5, 4), polygons: [[...'ABCDE']] }, HEXAGON: { points: reg(6, 4), polygons: [[...'ABCDEF']] }, CIRCLE: { points: [{ id: 'O', x: 0, y: 0 }, { id: 'P', x: 3, y: 0 }], circles: [{ center: 'O', through: 'P' }] } };
-const TABS = [['graph', 'GRAPH'], ['g3', '3D'], ['geo', 'SHAPES'], ['calc', 'CALCULATOR']];
+const TABS = [['calc', 'CALCULATE'], ['graph', 'GRAPH'], ['g3', '3D GRAPH'], ['geo', 'SHAPES'], ['mech', 'FORCES']];
 let root = null, stop = null, resizeT = 0;
 
-function mountIn(host, spec) { const w = Math.max(320, host.clientWidth - 8), h = Math.max(200, host.clientHeight - 76); return window.Sandbox.mount(host, spec, { w, h, scale: 2 }) }
+function mountIn(host, spec) { const w = Math.max(320, host.clientWidth - 16), h = Math.max(200, host.clientHeight - 16); return window.Sandbox.mount(host, spec, { w, h, scale: 2 }) }
 
 /* ---------- pixel typesetting: what you type is drawn as written maths (roots, fractions, powers, sums...) ---------- */
 const FS = [20, 16], FONT = k => FS[k] + 'px VT323, Menlo, Monaco, monospace';
@@ -515,7 +633,7 @@ const BMP = {   // symbols the pixel font may not have, drawn by hand; each dot 
 BMP.inf = BMP.infty; let mctx = null;
 function metrics() { if (!mctx) mctx = document.createElement('canvas').getContext('2d'); return FS.map((z, k) => { mctx.font = FONT(k); const w = mctx.measureText('0').width; return w > 2 ? Math.round(w) : Math.round(z * .4) }) }
 // every piece is a box { w, h, ax (the height of its middle line), draw(g, x, y) }; pieces that came from typed characters leave caret stops
-function typeset(src, ast) {
+function typeset(src, ast, wrap) {
   const cw = metrics(), ink = C.ink;
   const stops = (g, s, e, x, y, w, h) => { if (s == null) return; const n = e - s; for (let i = 0; i <= n; i++) g.anc.push([s + i, x + (n ? w * i / n : 0), y, h]) };
   const txt = (str, k, col, s, e) => ({ w: str.length * cw[k], h: FS[k], ax: FS[k] / 2, draw(g, x, y) { g.text(str, x, y, k, col || ink); stops(g, s, e, x, y, this.w, FS[k]) } });
@@ -576,13 +694,14 @@ function typeset(src, ast) {
     }
     return txt('?', k, C.coral);
   }
-  try { return L(ast, 0) } catch (e) { return txt(src, 0, C.coral, 0, src.length) }
+  try { const all = L(ast, 0); return wrap ? row([txt(wrap.name, 0, null, wrap.s, wrap.s + wrap.name.length), fence(all, '()', 0, { s: wrap.o, e: wrap.o + 1 }, { s: wrap.c, e: wrap.c + 1 })]) : all } catch (e) { return txt(src, 0, C.coral, 0, src.length) }
 }
 const KNS = { names: SHOWFN, fns: new Set() };
 // plain typing only: pasted LaTeX and typed symbols are turned back into the words for them, so one character on screen is one character of text
 const tidyText = v => { let s = String(v == null ? '' : v); if (/\\|[\^_]\{/.test(s)) s = delatex(s).replace(/\s+/g, ' ').trim(); return s.replace(/π/g, 'pi').replace(/θ/g, 'theta').replace(/∞/g, 'infty').replace(/√/g, 'sqrt').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3') };
 function paintMath(cv, src, o = {}) {   // draws src into the canvas; returns the caret stops
-  const dpr = window.devicePixelRatio || 1, box = typeset(src, parse(src, KNS, true)), W = o.w || Math.ceil(box.w + 8), H = Math.max(o.minH || 0, Math.ceil(box.h + (o.padY == null ? 12 : o.padY)));
+  const dpr = window.devicePixelRatio || 1, cas = /^(\s*)(solve|factor|expand|simplify|diff|integrate)\((.*)\)\s*$/.exec(src), o1 = cas ? cas[1].length + cas[2].length : 0, c1 = cas ? o1 + 1 + cas[3].length : 0, in1 = cas ? ' '.repeat(o1 + 1) + cas[3] : src;   // solve(...) and friends: the word, then what is inside drawn as an equation
+  const box = !src.trim() ? { w: 0, h: FS[0], ax: FS[0] / 2, draw(g, x, y) { g.anc.push([src.length, x, y, FS[0]]) } } : typeset(src, parse(in1, KNS, true), cas ? { name: cas[2], s: cas[1].length, o: o1, c: c1 } : null), W = o.w || Math.ceil(box.w + 8), H = Math.max(o.minH || 0, Math.ceil(box.h + (o.padY == null ? 12 : o.padY)));
   if (cv.width !== R(W * dpr) || cv.height !== R(H * dpr)) { cv.width = R(W * dpr); cv.height = R(H * dpr) } cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle';
   const g = { anc: [], rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(R(x), R(y), R(w), R(h)) }, text(s, x, y, k, c) { ctx.font = FONT(k); ctx.fillStyle = c; ctx.fillText(s, R(x), R(y + FS[k] / 2) + 1) } };
@@ -602,10 +721,10 @@ function field(host, value, h) {
   let off = 0, anc = [], on = true, timer = 0;
   const caretAt = pos => { let best = null; anc.forEach(a => { if (a[0] <= pos && (!best || a[0] >= best[0])) best = a }); return best || anc[0] || null };
   const draw = () => { const W = Math.max(60, wrap.clientWidth || 220), src = inp.value, focus = document.activeElement === inp, pos = inp.selectionStart == null ? src.length : inp.selectionStart;
-    let r = paintMath(cv, src, { w: W, minH: 36, x: 6 - off }); anc = r.anc; const c = focus ? caretAt(pos) : null;
-    if (c) { const cx = c[1]; let o2 = off; if (cx > W - 10) o2 += cx - (W - 10); else if (cx < 6) o2 = Math.max(0, off - (6 - cx)); if (r.w + 12 <= W) o2 = 0; if (o2 !== off) { off = o2; r = paintMath(cv, src, { w: W, minH: 36, x: 6 - off }); anc = r.anc } }
-    else if (!focus && off) { off = 0; r = paintMath(cv, src, { w: W, minH: 36, x: 6 }); anc = r.anc }
-    const ctx = r.ctx; if (!src && !focus && h.ph) { ctx.font = FONT(0); ctx.fillStyle = C.line; ctx.fillText(h.ph, 6, R(r.H / 2) + 1) }
+    let r = paintMath(cv, src, { w: W, minH: h.minH || 36, x: 6 - off }); anc = r.anc; const c = focus ? caretAt(pos) : null;
+    if (c) { const cx = c[1]; let o2 = off; if (cx > W - 10) o2 += cx - (W - 10); else if (cx < 6) o2 = Math.max(0, off - (6 - cx)); if (r.w + 12 <= W) o2 = 0; if (o2 !== off) { off = o2; r = paintMath(cv, src, { w: W, minH: h.minH || 36, x: 6 - off }); anc = r.anc } }
+    else if (!focus && off) { off = 0; r = paintMath(cv, src, { w: W, minH: h.minH || 36, x: 6 }); anc = r.anc }
+    const ctx = r.ctx; if (!src && h.ph) { ctx.font = FONT(0); ctx.fillStyle = '#5d558c'; ctx.fillText(h.ph, 12, R(r.H / 2) + 1) }
     if (focus && inp.selectionStart !== inp.selectionEnd && src) { ctx.fillStyle = C.sky; ctx.fillRect(4, r.H - 5, Math.min(W - 8, r.w + 4), 2) }
     const k = focus ? caretAt(pos) : null; if (k && on) { ctx.fillStyle = C.gold; ctx.fillRect(R(k[1]), R(k[2]), 2, k[3]) } };
   const changed = () => { const t = tidyText(inp.value); if (t !== inp.value) { const end = t.length - (inp.value.length - inp.selectionEnd); inp.value = t; inp.setSelectionRange(Math.max(0, end), Math.max(0, end)) } on = true; draw(); if (h.edit) h.edit(inp.value) };
@@ -623,53 +742,60 @@ function field(host, value, h) {
   return api;
 }
 /* The symbol picker: a panel that opens beside the line you are typing in. */
+const PGROUPS = [['WRITE IT', 0, 10], ['SYMBOLS', 10, 21], ['FUNCTIONS', 21, 30]];
 function palette(host) {
   const el = document.createElement('div'); el.className = 'mpal panel'; el.hidden = true; let target = null;
-  el.innerHTML = `<div class="lbl">PICK A SYMBOL</div><div class="mpal-g">${KEYS.map((k, i) => `<button class="btn sm ghost" data-k="${i}" title="${esc(k[2])}" aria-label="${esc(k[2])}">${k[0]}</button>`).join('')}</div>`; host.appendChild(el);
+  el.innerHTML = PGROUPS.map(g => `<div class="lbl">${g[0]}</div><div class="mpal-g">${KEYS.slice(g[1], g[2]).map((k, i) => `<button class="mkey" data-k="${g[1] + i}" title="${esc(k[2])}" aria-label="${esc(k[2])}">${k[0]}</button>`).join('')}</div>`).join(''); host.appendChild(el);
   el.addEventListener('pointerdown', e => e.preventDefault());   // the caret stays in the line
   el.onclick = e => { const b = e.target.closest('[data-k]'); if (b && target) target.insert(KEYS[+b.dataset.k]) };
   return { show(f, top) { target = f; el.hidden = false; el.style.top = Math.max(0, Math.min(top, host.clientHeight - el.offsetHeight - 4)) + 'px' }, hide() { el.hidden = true }, aim(f) { target = f }, get open() { return !el.hidden } };
 }
 
 /* GRAPH and 3D: a list of lines on the left, the picture on the right */
-function exprTab(body, kind, key, examples, max, help) {
+function exprTab(body, kind, key, examples, max, cheat, note) {
   if (!Array.isArray(LS[key]) || !LS[key].length) LS[key] = examples[0].slice(); const lines = LS[key], vals = LS[key + 'v'] || (LS[key + 'v'] = {}), K = KINDS[kind], plays = {}, fields = [];
-  body.innerHTML = `<div class="mlab-side"><div class="mlab-list"></div><div class="mlab-row"><button class="btn sm" data-m="add">+ LINE</button><button class="btn sm ghost" data-m="ex">EXAMPLE</button><button class="btn sm ghost" data-m="clr">CLEAR</button></div><div class="mlab-sl"></div><p class="mlab-help">${help}</p></div><div class="mlab-main"><div class="mlab-host"></div></div>`;
-  const list = body.querySelector('.mlab-list'), slBox = body.querySelector('.mlab-sl'), m = mountIn(body.querySelector('.mlab-host'), { kind, lab: true, exprs: lines }), st = m.st, pal = palette(body); let slKey = null, exN = 0, palRow = -1;
+  body.innerHTML = `<div class="mlab-side"><div class="ms-head"><span class="lbl">${kind === 'curves' ? 'LINES' : 'SURFACES'}</span><button class="mlink" data-m="ex">LOAD AN EXAMPLE</button><button class="mlink" data-m="clr">CLEAR</button></div><div class="mlab-list"></div><button class="madd" data-m="add">+ ADD A LINE</button><div class="mlab-sl"></div>
+    <div class="ms-cheat"><button class="ms-tog" data-m="cheat" aria-expanded="false">WHAT CAN I TYPE?<span></span></button><div class="ms-rows">${cheat.map((c, i) => `<button class="ms-ex" data-ex="${i}" title="Add this line"><span>${c[0]}</span><canvas aria-label="${esc(c[1])}"></canvas></button>`).join('')}<p class="mlab-help">${note}</p></div></div></div><div class="mlab-main"><div class="mlab-host"></div></div>`;
+  const list = body.querySelector('.mlab-list'), slBox = body.querySelector('.mlab-sl'), side = body.querySelector('.mlab-side'), m = mountIn(body.querySelector('.mlab-host'), { kind, lab: true, exprs: lines }), st = m.st, pal = palette(body); let slKey = null, exN = 0, palRow = -1;
+  const cheatOn = () => { const on = LS.cheat !== false, box = side.querySelector('.ms-cheat'); box.classList.toggle('on', on); side.querySelector('.ms-tog').setAttribute('aria-expanded', on); side.querySelector('.ms-tog span').textContent = on ? 'HIDE' : 'SHOW'; if (on) side.querySelectorAll('.ms-ex canvas').forEach((c, i) => { try { paintMath(c, cheat[i][1], { padY: 8 }) } catch (e) { } }) };
   const status = () => { K.refresh(st); if (kind === 'curves') refresh(st.prog, st.p); st.prog.items.forEach((it, i) => { const row = list.children[i]; if (!row) return; const sm = row.querySelector('small'), drawn = DRAWN.has(it.type) || it.type === 'surf';
     sm.textContent = it.type === 'error' ? it.err : it.type === 'value' || (it.type === 'var' && !it.slider) ? '= ' + fmtV(it.value) : it.type === 'def' ? 'saved' : ''; sm.className = it.type === 'error' ? 'bad' : ''; row.querySelector('i').style.background = drawn ? it.color : 'transparent' }) };
   const sliders = () => { const sl = st.prog.sliders, k = sl.map(s => s.name).join(',');
     sl.forEach(s => { if (s.lit || typeof vals[s.name] !== 'number') vals[s.name] = s.value; st.p[s.name] = vals[s.name] });
     if (k === slKey) { sl.forEach(s => { const r = slBox.querySelector(`[data-n="${s.name}"]`); if (r) { r.querySelector('input').value = vals[s.name]; r.querySelector('b').textContent = fmt(vals[s.name]) } }); return }
     slKey = k; Object.keys(plays).forEach(n => { clearInterval(plays[n]); delete plays[n] });
-    slBox.innerHTML = sl.map(s => { const v = vals[s.name], lo = Math.min(-10, -2 * Math.abs(v)), hi = Math.max(10, 2 * Math.abs(v)); return `<div class="msl" data-n="${esc(s.name)}"><label class="sbx-s"><span>${esc(s.name)} <b>${fmt(v)}</b></span><input type="range" min="${lo}" max="${hi}" step="${hi - lo > 50 ? 1 : .1}" value="${v}"></label><button class="btn sm ghost">PLAY</button></div>` }).join('') };
+    slBox.innerHTML = (sl.length ? '<div class="lbl">SLIDERS</div>' : '') + sl.map(s => { const v = vals[s.name], lo = Math.min(-10, -2 * Math.abs(v)), hi = Math.max(10, 2 * Math.abs(v)); return `<div class="msl" data-n="${esc(s.name)}"><label class="sbx-s"><span>${esc(s.name)} <b>${fmt(v)}</b></span><input type="range" min="${lo}" max="${hi}" step="${hi - lo > 50 ? 1 : .1}" value="${v}"></label><button class="mlink">PLAY</button></div>` }).join('') };
   const setVal = (name, v) => { const s = st.prog.sliders.find(q => q.name === name); if (!s) return; v = +(+v).toFixed(4); vals[name] = v; st.p[name] = v; st.ver++; const r = slBox.querySelector(`[data-n="${name}"]`); if (r) { r.querySelector('b').textContent = fmt(v); r.querySelector('input').value = v }
     if (s.lit) { lines[s.i] = name + ' = ' + v; if (fields[s.i]) fields[s.i].set(lines[s.i]) } status(); save() };
   const sync = () => { K.set(st, lines); sliders(); status(); save() };
   const place = i => { const row = list.children[i]; if (!row || !fields[i]) return pal.hide(); palRow = i; pal.show(fields[i], row.getBoundingClientRect().top - body.getBoundingClientRect().top) };
   const rows = focus => { fields.length = 0; pal.hide(); palRow = -1;
-    list.innerHTML = lines.map((l, i) => `<div class="mrow" data-i="${i}"><i></i><div class="mfld"></div><button class="mk" title="Pick a symbol" aria-label="Pick a symbol for line ${i + 1}">√π</button><button class="mx" aria-label="Remove line ${i + 1}">X</button><small></small></div>`).join('');
+    list.innerHTML = lines.map((l, i) => `<div class="mrow" data-i="${i}"><i></i><div class="mfld"></div><button class="mk" title="Pick a symbol" aria-label="Pick a symbol for line ${i + 1}">√π</button><button class="mx" title="Remove this line" aria-label="Remove line ${i + 1}">×</button><small></small></div>`).join('');
     lines.forEach((l, i) => { fields[i] = field(list.children[i].querySelector('.mfld'), l, { label: 'Line ' + (i + 1), ph: kind === 'curves' ? 'y = ...' : 'z = ...', edit: v => { lines[i] = v; sync() },
       enter: () => { if (lines.length < max) { lines.splice(i + 1, 0, ''); rows(i + 1) } }, empty: () => { if (lines.length > 1) { lines.splice(i, 1); rows(Math.max(0, i - 1)) } },
       up: () => fields[i - 1] && fields[i - 1].focus(), down: () => fields[i + 1] && fields[i + 1].focus(), focus: () => { if (pal.open && palRow !== i) place(i) } }) });
-    sync(); if (focus != null && fields[focus]) fields[focus].focus() };
+    side.querySelector('.madd').disabled = lines.length >= max; sync(); if (focus != null && fields[focus]) fields[focus].focus() };
   list.onclick = e => { const r = e.target.closest('.mrow'); if (!r) return; const i = +r.dataset.i;
     if (e.target.classList.contains('mx')) { lines.splice(i, 1); if (!lines.length) lines.push(''); rows() } else if (e.target.classList.contains('mk')) { if (pal.open && palRow === i) { pal.hide(); palRow = -1 } else { place(i); fields[i].focus() } } };
   list.addEventListener('pointerdown', e => { if (e.target.classList.contains('mk')) e.preventDefault() });
   body.querySelector('.mlab-host').addEventListener('pointerdown', () => { pal.hide(); palRow = -1 });
-  body.querySelector('.mlab-row').onclick = e => { const a = e.target.dataset.m; if (a === 'add' && lines.length < max) { lines.push(''); rows(lines.length - 1) } else if (a === 'clr') { lines.length = 0; lines.push(''); rows(0) } else if (a === 'ex') { exN = (exN + 1) % examples.length; lines.length = 0; examples[exN].forEach(l => lines.push(l)); Object.keys(vals).forEach(k => delete vals[k]); rows(); K.home(st) } };
+  side.addEventListener('click', e => { const b = e.target.closest('[data-m],[data-ex]'); if (!b) return; const a = b.dataset.m;
+    if (b.dataset.ex != null) { const t = cheat[+b.dataset.ex][1], last = lines.length - 1; if (!lines[last].trim()) { lines[last] = t; rows(last) } else if (lines.length < max) { lines.push(t); rows(lines.length - 1) } else if (typeof toast === 'function') toast('REMOVE A LINE FIRST') }
+    else if (a === 'add' && lines.length < max) { lines.push(''); rows(lines.length - 1) } else if (a === 'clr') { lines.length = 0; lines.push(''); rows(0) } else if (a === 'cheat') { LS.cheat = LS.cheat === false; save(); cheatOn() }
+    else if (a === 'ex') { exN = (exN + 1) % examples.length; lines.length = 0; examples[exN].forEach(l => lines.push(l)); Object.keys(vals).forEach(k => delete vals[k]); rows(); K.home(st) } });
   slBox.oninput = e => { const r = e.target.closest('.msl'); if (r) setVal(r.dataset.n, e.target.value) };
   slBox.onclick = e => { if (e.target.tagName !== 'BUTTON') return; const r = e.target.closest('.msl'), n = r.dataset.n, inp = r.querySelector('input');
     if (plays[n]) { clearInterval(plays[n]); delete plays[n]; e.target.textContent = 'PLAY'; return } let dir = 1; e.target.textContent = 'STOP';
     plays[n] = setInterval(() => { const lo = +inp.min, hi = +inp.max; let v = vals[n] + dir * (hi - lo) / 240; if (v >= hi) { v = hi; dir = -1 } if (v <= lo) { v = lo; dir = 1 } setVal(n, v) }, 33) };
-  rows();
+  rows(); cheatOn(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(cheatOn).catch(() => { });
   return () => { Object.keys(plays).forEach(n => clearInterval(plays[n])); m.destroy(); save() };
 }
 
 /* SHAPES: a geometry board with tools */
 function geoTab(body) {
   const tools = [['move', 'MOVE'], ['point', 'POINT'], ['segment', 'LINE'], ['polygon', 'SHAPE'], ['circle', 'CIRCLE'], ['erase', 'ERASE']], shows = [['lengths', 'LENGTHS'], ['angles', 'ANGLES'], ['area', 'AREA'], ['coords', 'COORDS']];
-  body.innerHTML = `<div class="mlab-side"><div class="lbl">TOOL</div><div class="mlab-grid" data-g="tool">${tools.map(t => `<button class="btn sm ghost" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lbl">START FROM</div><div class="mlab-grid" data-g="shape">${Object.keys(SHAPES).map(s => `<button class="btn sm ghost" data-v="${s}">${s}</button>`).join('')}<button class="btn sm ghost" data-v="">EMPTY</button></div><div class="lbl">SHOW</div><div class="mlab-grid" data-g="show">${shows.map(t => `<button class="btn sm ghost" data-v="${t[0]}">${t[1]}</button>`).join('')}<button class="btn sm ghost" data-v="snap">SNAP</button></div><p class="mlab-help">Pick a shape and drag its corners, or build your own with POINT, LINE, SHAPE and CIRCLE. Every length, angle and area updates as you drag.</p></div><div class="mlab-main"><div class="mlab-host"></div></div>`;
+  const grid = (g, items) => `<div class="mlab-grid" data-g="${g}">${items.map(t => `<button class="mkey txt" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  body.innerHTML = `<div class="mlab-side"><div class="lbl">TOOL</div>${grid('tool', tools)}<div class="lbl">START FROM</div>${grid('shape', Object.keys(SHAPES).map(s => [s, s]).concat([['', 'EMPTY']]))}<div class="lbl">SHOW</div>${grid('show', shows.concat([['snap', 'SNAP']]))}<p class="mlab-help">Pick a shape and drag its corners, or build your own with POINT, LINE, SHAPE and CIRCLE. Every length, angle and area updates as you drag.</p></div><div class="mlab-main"><div class="mlab-host"></div></div>`;
   const host = body.querySelector('.mlab-host'), m = mountIn(host, Object.assign({ kind: 'geo', lab: true }, LS.geo && Array.isArray(LS.geo.points) ? LS.geo : Object.assign({ show: ['lengths', 'angles', 'area'], snap: .5 }, SHAPES.TRIANGLE))), st = m.st;
   const keep = () => { LS.geo = GE.save(st); save() }, paint = () => { body.querySelectorAll('[data-g="tool"] button').forEach(b => b.classList.toggle('on', b.dataset.v === st.tool)); body.querySelectorAll('[data-g="show"] button').forEach(b => b.classList.toggle('on', b.dataset.v === 'snap' ? st.snap > 0 : st.show.has(b.dataset.v))) };
   body.querySelector('.mlab-side').onclick = e => { const b = e.target.closest('button'); if (!b) return; const g = b.parentElement.dataset.g, val = b.dataset.v;
@@ -677,6 +803,47 @@ function geoTab(body) {
     paint(); keep() };
   host.addEventListener('pointerup', keep); paint();
   return () => { keep(); m.destroy() };
+}
+
+/* FORCES: build a set-up, press RUN, read the free body diagram */
+function mechTab(body) {
+  const tools = [['move', 'MOVE'], ['mass', 'MASS'], ['pin', 'PIN'], ['spring', 'SPRING'], ['rod', 'ROD'], ['rope', 'ROPE'], ['force', 'FORCE'], ['erase', 'ERASE']], shows = [['forces', 'FORCES'], ['values', 'VALUES'], ['net', 'NET FORCE'], ['velocity', 'VELOCITY'], ['trail', 'TRAIL'], ['energy', 'ENERGY']];
+  const grid = (g, items) => `<div class="mlab-grid${g === 'show' ? '' : ' four'}" data-g="${g}">${items.map(t => `<button class="mkey txt" data-v="${esc(t[0])}">${t[1]}</button>`).join('')}</div>`;
+  const sl = (key, label, min, max, step, val, unit) => `<label class="sbx-s" data-s="${key}" data-u="${unit}"><span>${label} <b>${n3(val)}${unit}</b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+  body.innerHTML = `<div class="mlab-side"><div class="mech-go"><button class="mkey txt go" data-m="run">RUN</button><button class="mkey txt" data-m="step">STEP</button><button class="mkey txt" data-m="reset">RESET</button></div>
+    <div class="lbl">TOOL</div>${grid('tool', tools)}<div class="lbl">START FROM</div>${grid('shape', Object.keys(MECHS).map(s => [s, s]))}<div class="lbl">SELECTED</div><div class="minsp" data-box="sel"></div>
+    <div class="lbl">SHOW</div>${grid('show', shows)}<div class="lbl">WORLD</div><div class="minsp" data-box="world"></div></div><div class="mlab-main"><div class="mlab-host"></div></div>`;
+  const host = body.querySelector('.mlab-host'), side = body.querySelector('.mlab-side'), selBox = side.querySelector('[data-box="sel"]'), m = mountIn(host, Object.assign({ kind: 'mech', lab: true }, LS.mech && ME.valid(LS.mech) ? LS.mech : MECHS.SPRING)), st = m.st; let selKey = null;
+  host.querySelector('.sbx-btn').firstChild.remove(); host.querySelector('.sbx-btn').firstChild.remove();   // RUN and RESET live in the side panel here
+  side.querySelector('[data-box="world"]').innerHTML = sl('g', 'GRAVITY', 0, 20, .1, st.g, ' N/kg') + sl('mu', 'GROUND FRICTION', 0, 1, .05, st.mu, '') + sl('drag', 'AIR DRAG', 0, 2, .05, st.drag, '') + '<div class="mlab-row"><button class="mlink" data-i="ground"></button></div>';
+  const keep = () => { LS.mech = st.T ? (st.start || ME.save(st)) : ME.save(st); save() };
+  const vals = () => { const s = st.sel, r = s && s.ref; return !s ? {} : s.kind === 'body' ? { m: r.m, vx: r.vx, vy: r.vy } : s.kind === 'link' ? { k: r.k, len: r.len, c: r.c } : { mag: Math.hypot(r.fx, r.fy), ang: (Math.atan2(r.fy, r.fx) * 180 / Math.PI + 360) % 360 } };
+  const setS = (box, key, val) => { const el = box.querySelector(`[data-s="${key}"]`); if (!el) return; el.querySelector('b').textContent = n3(val) + el.dataset.u; const inp = el.querySelector('input'); if (document.activeElement !== inp) inp.value = val };
+  const paint = () => { const run = side.querySelector('[data-m="run"]'); run.textContent = st.run ? 'PAUSE' : st.T ? 'CARRY ON' : 'RUN'; run.classList.toggle('on', st.run);
+    side.querySelectorAll('[data-g="tool"] button').forEach(b => b.classList.toggle('on', b.dataset.v === st.tool)); side.querySelectorAll('[data-g="show"] button').forEach(b => b.classList.toggle('on', st.show.has(b.dataset.v)));
+    side.querySelector('[data-i="ground"]').textContent = st.ground ? 'GROUND IS ON · TAKE IT AWAY' : 'NO GROUND · PUT IT BACK';
+    const s = st.sel, r = s && s.ref, key = !s ? '' : s.kind + (s.kind === 'body' ? r.id + r.fixed : s.kind === 'link' ? st.m.links.indexOf(r) + r.type : st.m.forces.indexOf(r)), v = vals();
+    if (key !== selKey) { selKey = key; const del = '<div class="mlab-row"><button class="mlink" data-i="del">DELETE IT</button></div>';
+      selBox.innerHTML = !s ? '<p class="mlab-help">Place masses and pins, join them with springs, rods and ropes, drag a force out of a mass, then press RUN. Tap anything to change it here.</p>'
+        : s.kind === 'body' && r.fixed ? `<b>PIN ${esc(r.id)}</b><div class="mlab-row"><button class="mlink" data-i="pin">LET IT MOVE</button><button class="mlink" data-i="del">DELETE IT</button></div>`
+        : s.kind === 'body' ? `<b>MASS ${esc(r.id)}</b>` + sl('m', 'MASS', .1, 20, .1, v.m, ' kg') + sl('vx', 'STARTING SPEED ACROSS', -15, 15, .5, v.vx, ' m/s') + sl('vy', 'STARTING SPEED UP', -15, 15, .5, v.vy, ' m/s') + '<div class="mlab-row"><button class="mlink" data-i="pin">PIN IT IN PLACE</button><button class="mlink" data-i="del">DELETE IT</button></div>'
+        : s.kind === 'link' && r.type === 'spring' ? `<b>SPRING ${esc(r.a.id)} TO ${esc(r.b.id)}</b>` + sl('k', 'STIFFNESS', 1, 200, 1, v.k, ' N/m') + sl('len', 'NATURAL LENGTH', .2, 12, .1, v.len, ' m') + sl('c', 'DAMPING', 0, 5, .1, v.c, '') + del
+        : s.kind === 'link' ? `<b>${r.type.toUpperCase()} ${esc(r.a.id)} TO ${esc(r.b.id)}</b>` + sl('len', 'LENGTH', .2, 12, .1, v.len, ' m') + del
+        : `<b>FORCE ON ${esc(r.on.id)}</b>` + sl('mag', 'SIZE', 0, 50, .5, v.mag, ' N') + sl('ang', 'DIRECTION', 0, 359, 1, v.ang, '°') + del }
+    else Object.keys(v).forEach(k => setS(selBox, k, v[k]));
+    setS(side, 'g', st.g); setS(side, 'mu', st.mu); setS(side, 'drag', st.drag) };
+  side.oninput = e => { const lab = e.target.closest('[data-s]'); if (!lab) return; const k = lab.dataset.s, x = +e.target.value, s = st.sel, r = s && s.ref;
+    if (k === 'g') st.g = x; else if (k === 'mu') st.mu = x; else if (k === 'drag') st.drag = x; else if (!r) return; else if (k === 'mag' || k === 'ang') { const v = vals(), mag = k === 'mag' ? x : Math.max(v.mag, .5), ang = (k === 'ang' ? x : v.ang) * Math.PI / 180; r.fx = +(mag * Math.cos(ang)).toFixed(3); r.fy = +(mag * Math.sin(ang)).toFixed(3) } else r[k] = x;
+    st.ver++; lab.querySelector('b').textContent = n3(x) + lab.dataset.u; keep() };
+  side.onclick = e => { const b = e.target.closest('button'); if (!b) return; const g = b.parentElement.dataset.g, val = b.dataset.v, a = b.dataset.m, i = b.dataset.i, s = st.sel;
+    if (a === 'run') ME.run(st, !st.run); else if (a === 'step') { if (!st.T) st.start = ME.save(st); st.run = false; ME.sim(st, 1 / 30) } else if (a === 'reset') ME.reset(st);
+    else if (g === 'tool') ME.tool(st, val); else if (g === 'show') { if (st.show.has(val)) st.show.delete(val); else st.show.add(val); st.ver++ }
+    else if (g === 'shape') { const show = MECHS[val].show; ME.load(st, MECHS[val]); st.show = new Set(show || ['forces', 'values']); ME.tool(st, val === 'EMPTY' ? 'mass' : 'move'); ME.home(st); setS(side, 'g', st.g); side.querySelectorAll('[data-box="world"] input').forEach(inp => { inp.value = st[inp.parentElement.dataset.s] }) }
+    else if (i === 'ground') { st.ground = !st.ground; if (st.ground) st.m.bodies.forEach(q => { if (!q.fixed && q.y < mrad(q)) q.y = mrad(q) }); st.ver++ }
+    else if (i === 'del' && s) ME.remove(st, s); else if (i === 'pin' && s && s.kind === 'body') { s.ref.fixed = !s.ref.fixed; s.ref.vx = s.ref.vy = 0; if (s.ref.fixed) st.m.forces = st.m.forces.filter(f => f.on !== s.ref); st.ver++ }
+    paint(); keep() };
+  host.addEventListener('pointerup', () => { paint(); keep() }); host.addEventListener('pointerdown', paint); const tick = setInterval(paint, 200); paint();
+  return () => { clearInterval(tick); keep(); m.destroy() };
 }
 
 /* Exact algebra (solve, factor, expand, simplify, diff, integrate) is handed to the open-source nerdamer library when it is loaded. */
@@ -714,6 +881,13 @@ function exact(v) {   // a tidier way to write the same number, when there is on
   return '';
 }
 const showNum = v => isL(v) ? '[' + v.map(q => isL(q) ? '..' : showNum(q)).join(', ') + ']' : !isFinite(v) ? (v !== v ? 'undefined' : v > 0 ? 'infinity' : '-infinity') : String(+v.toPrecision(12));
+const TRY = ['3(4 + 5)^2', 'sqrt(2)/2', 'sin(30) + cos(60)', 'nCr(5, 2)', 'mean([2, 4, 9])', 'solve(x^2 = 5x - 6)', 'factor(x^2 - 9)', 'f(x) = x^2 + 1'];
+// [label, what it types or does, look, hint]
+const FNKEYS = [['sin', 'sin(', '', 'sine'], ['cos', 'cos(', '', 'cosine'], ['tan', 'tan(', '', 'tangent'], ['ln', 'ln(', '', 'natural log'], ['log', 'log(', '', 'log base 10'], ['n!', '!', '', 'factorial'],
+  ['√', 'sqrt(', '', 'square root'], ['ⁿ√', 'nthroot(', '', 'any root: nthroot(8, 3)'], ['x²', '^2', '', 'squared'], ['xⁿ', '^', '', 'power'], ['|x|', '|', '', 'absolute value'], ['π', 'pi', '', 'pi'],
+  ['(', '(', '', 'open bracket'], [')', ')', '', 'close bracket'], [',', ',', '', 'comma'], ['e', 'e', '', "Euler's number"], ['x', 'x', '', 'the letter x'], ['a=b', '=', '', 'equals sign, for solve( ) and for saving a value'],
+  ['Σ', 'sum(n, 1, 10, ', '', 'sum'], ['∫', 'int(x, 0, 1, ', '', 'integral'], ['d/dx', 'd/dx ', '', 'slope'], ['[ ]', '[', '', 'list'], ['θ', 'theta', '', 'theta'], ['DEG', 'mode', 'tog', 'switch between degrees and radians']];
+const PADKEYS = [['7'], ['8'], ['9'], ['DEL', 'del', 'warn'], ['AC', 'ac', 'warn'], ['4'], ['5'], ['6'], ['×', '*', 'op'], ['÷', '/', 'op'], ['1'], ['2'], ['3'], ['+', '+', 'op'], ['−', '-', 'op'], ['0'], ['.'], ['ANS', 'ans', 'op'], ['=', 'go', 'go']];
 function calcTab(body) {
   const cs = LS.calc && Array.isArray(LS.calc.hist) ? LS.calc : (LS.calc = { hist: [], deg: true, vars: {}, defs: {} }); cs.vars = cs.vars || {}; cs.defs = cs.defs || {};
   const cx = { fn: {}, deg: !!cs.deg }, scope = Object.create(null); Object.keys(cs.vars).forEach(k => { if (typeof cs.vars[k] === 'number' || isL(cs.vars[k])) scope[k] = cs.vars[k] });
@@ -722,46 +896,56 @@ function calcTab(body) {
     if (name && m[2] !== undefined) { const params = m[2].split(',').map(q => q.trim()), k = kn(); k.fns.add(name); const f = comp(parse(s.slice(m[0].length), k), cx); if (commit) { cx.fn[name] = { params, body: f }; cs.defs[name] = s } return { text: name + '(' + params.join(', ') + ') saved', note: commit ? '' : 'press ENTER to save it' } }
     const v = comp(parse(name ? s.slice(m[0].length) : s, kn()), cx)(scope); if (commit) { if (name) scope[name] = cs.vars[name] = v; scope.ans = cs.vars.ans = v } return { text: (name ? name + ' = ' : '') + showNum(v), note: exact(v), v } };
   Object.keys(cs.defs).forEach(n => { try { run(cs.defs[n], true) } catch (e) { delete cs.defs[n] } });
-  const keys = [['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['(', '('], [')', ')'], ['DEL', 'del'], ['√', 'sqrt('], ['xⁿ', '^'], ['x²', '^2'], ['π', 'pi'], ['e', 'e'], ['AC', 'ac'], ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/'], ['ln', 'ln('], ['log', 'log('], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*'], ['n!', '!'], ['MORE', 'more'], ['1', '1'], ['2', '2'], ['3', '3'], ['-', '-'], ['ANS', 'ans'], ['MODE', 'mode'], ['0', '0'], ['.', '.'], [',', ','], ['+', '+'], ['=', 'go']];
-  body.innerHTML = `<div class="mcalc"><div class="mc-hist" aria-live="polite"></div><div class="mc-in"></div><div class="mc-res"></div><div class="mc-keys">${keys.map(k => `<button class="btn sm${/^[0-9.]$/.test(k[0]) ? '' : ' ghost'}${k[1] === 'go' ? ' wide' : ''}" data-k="${esc(k[1])}">${k[0]}</button>`).join('')}</div><p class="mlab-help">Type it the way you would write it: sqrt becomes a root sign, / makes a fraction, ^ a power. Works with trig, logs, n!, nCr(n, r), sums, integrals and lists: mean([2, 4, 9]), median, stdev, quartile(L, 1), total, sort. Exact algebra: solve(x^2 = 5x - 6), factor(x^2 - 1), expand((x + 1)^3), simplify(...), diff(x sin(x)), integrate(x cos(x)). Save a value with a = 5 or a function with f(x) = x^2 + 1. Click an old answer to reuse it. MORE opens every symbol.</p></div>`;
-  const res = body.querySelector('.mc-res'), hist = body.querySelector('.mc-hist'), mode = body.querySelector('[data-k="mode"]'), pal = palette(body);
-  const paint = () => { mode.textContent = cs.deg ? 'DEG' : 'RAD'; hist.innerHTML = cs.hist.map(h => `<button class="mc-h" data-a="${esc(h.a)}"><canvas aria-label="${esc(h.q)}"></canvas><b>${esc(h.t)}</b></button>`).join(''); hist.querySelectorAll('canvas').forEach((c, i) => { try { paintMath(c, tidyText(cs.hist[i].q), { padY: 6 }) } catch (e) { } }); hist.scrollTop = hist.scrollHeight };
-  const live = () => { const s = fld.get().trim(); if (!s) { res.textContent = ''; res.className = 'mc-res'; return } try { const r = run(s, false); res.className = 'mc-res'; res.innerHTML = '= ' + esc(r.text) + (r.note ? ` <small>${esc(r.note)}</small>` : '') } catch (e) { res.className = 'mc-res bad'; res.textContent = e.message } };
+  const key = (k, cls) => `<button class="mkey ${cls} ${k[2] || ''}" data-k="${esc(k[1] || k[0])}"${k[3] ? ` title="${esc(k[3])}" aria-label="${esc(k[3])}"` : ''}>${k[0]}</button>`;
+  body.innerHTML = `<div class="mcalc"><section class="mc-tape"><div class="ms-head"><span class="lbl">YOUR WORKING</span><button class="mlink" data-c="wipe">CLEAR ALL</button></div><div class="mc-hist" aria-live="polite"></div><div class="mc-mem"></div></section>
+    <section class="mc-pad"><div class="mc-screen"><div class="mc-top"><span class="mc-mode"></span><span>ENTER TO WORK IT OUT</span></div><div class="mc-in"></div><div class="mc-res"></div></div><div class="mc-fn">${FNKEYS.map(k => key(k, 'fn')).join('')}</div><div class="mc-keys">${PADKEYS.map(k => key(k, k[1] ? '' : 'dig')).join('')}</div></section></div>`;
+  const res = body.querySelector('.mc-res'), hist = body.querySelector('.mc-hist'), mem = body.querySelector('.mc-mem'), mode = body.querySelector('[data-k="mode"]'), badge = body.querySelector('.mc-mode');
+  const paint = () => { mode.textContent = cs.deg ? 'DEG' : 'RAD'; badge.textContent = cs.deg ? 'DEGREES' : 'RADIANS';
+    hist.innerHTML = cs.hist.length ? cs.hist.map((h, i) => `<div class="mc-h"><button class="mc-q" data-q="${i}" title="Edit this again"><canvas aria-label="${esc(h.q)}"></canvas></button><button class="mc-a" data-a="${esc(h.a)}"${h.a ? ' title="Use this answer"' : ''}>${/^[-\d\[]/.test(h.t) ? '= ' : ''}${esc(h.t)}</button></div>`).join('')
+      : `<div class="mc-empty"><div class="lbl">NOTHING YET. TRY ONE OF THESE:</div>${TRY.map((t, i) => `<button class="mc-try" data-t="${i}"><canvas aria-label="${esc(t)}"></canvas></button>`).join('')}</div>`;
+    hist.querySelectorAll('canvas').forEach((c, i) => { try { paintMath(c, tidyText(cs.hist.length ? cs.hist[i].q : TRY[i]), { padY: 8 }) } catch (e) { } }); hist.scrollTop = hist.scrollHeight;
+    const names = Object.keys(scope).filter(k => k !== 'ans'), fns = Object.keys(cx.fn);
+    mem.innerHTML = names.length + fns.length ? '<span class="lbl">SAVED</span>' + names.map(n => `<button class="mc-chip" data-ins="${esc(n)}">${esc(n)} = ${esc(fmtV(scope[n]))}</button>`).join('') + fns.map(n => `<button class="mc-chip" data-ins="${esc(n)}(">${esc(n)}(${esc(cx.fn[n].params.join(', '))})</button>`).join('') : '' };
+  const live = () => { const s = fld.get().trim(); if (!s) { res.textContent = ''; res.className = 'mc-res'; return } try { const r = run(s, false); res.className = 'mc-res'; res.innerHTML = '= ' + esc(r.text) + (r.note ? `<small>${esc(r.note)}</small>` : '') } catch (e) { res.className = 'mc-res bad'; res.textContent = e.message } };
   const go = () => { const s = fld.get().trim(); if (!s) return; try { const r = run(s, true); cs.hist.push({ q: s, t: r.text + (r.note ? '  (' + r.note + ')' : ''), a: r.v !== undefined && !isL(r.v) ? showNum(r.v) : '' }); cs.hist = cs.hist.slice(-40); fld.set(''); res.textContent = ''; paint(); save(); fld.focus() } catch (e) { res.className = 'mc-res bad'; res.textContent = e.message } };
-  const fld = field(body.querySelector('.mc-in'), '', { label: 'Calculation', ph: 'Type a sum, like 3(4 + 5)^2 or sqrt(2)', edit: live, enter: go });
+  const fld = field(body.querySelector('.mc-in'), '', { label: 'Calculation', ph: 'Type or tap a sum', minH: 64, edit: live, enter: go });
   const type = t => fld.insert([t, t]);
-  body.querySelector('.mc-keys').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
-    if (k === 'go') go(); else if (k === 'ac') { fld.set(''); live(); fld.focus() } else if (k === 'del') fld.back(); else if (k === 'mode') { cs.deg = !cs.deg; cx.deg = cs.deg; paint(); live(); save() }
-    else if (k === 'more') { if (pal.open) pal.hide(); else pal.show(fld, 8) } else type(k) };
-  body.querySelector('.mc-keys').addEventListener('pointerdown', e => e.preventDefault());
-  hist.onclick = e => { const b = e.target.closest('.mc-h'); if (b && b.dataset.a) type(b.dataset.a) };
-  paint(); fld.focus();
+  const press = e => { const b = e.target.closest('.mkey'); if (!b) return; const k = b.dataset.k;
+    if (k === 'go') go(); else if (k === 'ac') { fld.set(''); live(); fld.focus() } else if (k === 'del') fld.back(); else if (k === 'mode') { cs.deg = !cs.deg; cx.deg = cs.deg; paint(); live(); save() } else type(k) };
+  body.querySelector('.mc-pad').onclick = press; body.querySelectorAll('.mc-fn,.mc-keys,.mc-tape').forEach(el => el.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault() }));
+  body.querySelector('.mc-tape').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c) { cs.hist = []; cs.vars = {}; cs.defs = {}; Object.keys(scope).forEach(k => delete scope[k]); Object.keys(cx.fn).forEach(k => delete cx.fn[k]); paint(); live(); save(); fld.focus() }
+    else if (b.dataset.q != null) { fld.set(cs.hist[+b.dataset.q].q); live(); fld.focus() } else if (b.dataset.t != null) { fld.set(TRY[+b.dataset.t]); live(); fld.focus() } else if (b.dataset.a) type(b.dataset.a); else if (b.dataset.ins) type(b.dataset.ins) };
+  paint(); fld.focus(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint).catch(() => { });
   return () => save();
 }
 
+const CHEAT2 = [['LINE', 'y = 2x + 1'], ['CIRCLE', 'x^2 + y^2 = 9'], ['SHADE', 'y < x^2'], ['FUNCTION', 'f(x) = sin(x)/x'], ['SLOPE', "y = f'(x)"], ['LOOP', '(3cos(t), 2sin(t))'], ['POLAR', 'r = 2 + cos(3theta)'], ['POINT', '(2, 3)'], ['LIMIT', 'y = x^2 {x > 0}'], ['CASES', 'y = {x < 0: -x, x^2}'], ['LIST', 'a = [1, 2, 3]'], ['SHAPE', 'polygon((0,0),(4,0),(0,3))']];
+const CHEAT3 = [['WAVES', 'sin(x) cos(y)'], ['SADDLE', '(x^2 - y^2)/4'], ['RIPPLE', 'sin(sqrt(x^2 + y^2))'], ['HILL', '4 exp(-(x^2 + y^2)/6)'], ['DOME', 'sqrt(25 - x^2 - y^2)'], ['SLOPE', 'x/2 + y/3']];
 function tab(name) {
   if (!root) return; if (stop) { stop(); stop = null } LS.tab = name; save();
-  root.querySelectorAll('.mlab-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === name));
+  root.querySelectorAll('.mlab-tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === name); b.setAttribute('aria-selected', b.dataset.t === name) });
   const body = root.querySelector('.mlab-body'); body.className = 'mlab-body t-' + name; body.innerHTML = '';
-  if (name === 'graph') stop = exprTab(body, 'curves', 'graph', EX2, 8, 'One line each: <b>y = 2x + 1</b>, <b>x^2 + y^2 = 9</b>, <b>y &lt; x^2</b>, <b>f(x) = sin(x)/x</b> then <b>y = f\'(x)</b>, <b>(3cos(t), 2sin(t))</b>, <b>r = 2 + cos(3theta)</b>, a point <b>(2, 3)</b>, a limit <b>y = x^2 {x &gt; 0}</b>, cases <b>y = {x &lt; 0: -x, x^2}</b>, a list <b>a = [1, 2, 3]</b> or <b>[0...10]</b>, <b>d/dx sin(x)</b>, <b>polygon((0,0),(4,0),(0,3))</b>. Any other letter becomes a slider. As you type it is drawn as written maths: <b>sqrt(</b> becomes a root, <b>/</b> a fraction, <b>^</b> a power, <b>pi</b> the symbol. The <b>√π</b> button beside a line opens every symbol.');
-  else if (name === 'g3') stop = exprTab(body, 'surface', 'g3', EX3, 3, 'Type a height in x and y, like <b>sin(x) cos(y)</b> or <b>x^2 - y^2</b>. Any other letter becomes a slider. RANGE changes how much of the floor you see.');
+  if (name === 'graph') stop = exprTab(body, 'curves', 'graph', EX2, 8, CHEAT2, 'Tap one to add it. Any spare letter becomes a slider. Drag the graph to move, scroll to zoom.');
+  else if (name === 'g3') stop = exprTab(body, 'surface', 'g3', EX3, 3, CHEAT3, 'Type a height using x and y. Any spare letter becomes a slider. Drag to turn it.');
   else if (name === 'geo') stop = geoTab(body);
+  else if (name === 'mech') stop = mechTab(body);
   else stop = calcTab(body);
 }
 const onKey = e => { if (!root) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close() } if (!root.contains(e.target)) e.stopPropagation() };
-const onSize = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (root) tab(LS.tab || 'graph') }, 200) };
+const onSize = () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (root) tab(LS.tab || 'calc') }, 200) };
 function close() { if (!root) return; if (stop) { stop(); stop = null } root.remove(); root = null; document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onSize) }
 let locked = null;
 function lock(why) { locked = why || null; if (locked) close() }
 function open(name) {
   if (locked) { if (typeof toast === 'function') toast(locked); return }
-  if (root) { if (name) tab(name); return } root = document.createElement('div'); root.className = 'mlab'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Maths Lab');
-  root.innerHTML = `<div class="mlab-win panel"><div class="mlab-bar"><b>MATHS LAB</b><div class="mlab-tabs">${TABS.map(t => `<button class="btn sm ghost" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><button class="btn sm ghost mlab-x">CLOSE <kbd>ESC</kbd></button></div><div class="mlab-body"></div></div>`;
+  if (root) { if (name) tab(name); return } root = document.createElement('div'); root.className = 'mlab'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Calculator');
+  root.innerHTML = `<div class="mlab-win panel"><div class="mlab-bar"><b>CALCULATOR</b><div class="mlab-tabs" role="tablist">${TABS.map(t => `<button role="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><button class="mlab-x" aria-label="Close the calculator">CLOSE <kbd>ESC</kbd></button></div><div class="mlab-body"></div></div>`;
   document.body.appendChild(root);
   root.addEventListener('pointerdown', e => { if (e.target === root) close() }); root.addEventListener('keydown', e => e.stopPropagation());
   root.querySelector('.mlab-x').onclick = close; root.querySelector('.mlab-tabs').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.t) };
   document.addEventListener('keydown', onKey, true); window.addEventListener('resize', onSize);
-  tab(name || LS.tab || 'graph');
+  tab(name || LS.tab || 'calc');
 }
 window.MathsLab = { open, close, lock, typeset, paintMath, parse, comp, build, build3, refresh, exact, algebra };
 if (typeof ACT !== 'undefined') ACT.maths = t => open(t || undefined);

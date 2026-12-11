@@ -496,7 +496,16 @@ const __plane = (W, H, C) => (x0, x1, y0, y1, bx, by, bw, bh) => { if (bx == nul
       for (let k = Math.ceil(x0 / sx); k * sx <= x1 + 1e-9; k++) { px.rect(X(k * sx), by, 1, bh, C.grid); px.text(lab(k * sx), X(k * sx), by + bh + 4, C.dim, 'c') }
       for (let k = Math.ceil(y0 / sy); k * sy <= y1 + 1e-9; k++) { px.rect(bx, Y(k * sy), bw, 1, C.grid); px.text(lab(k * sy), bx - 3, Y(k * sy) - 3, C.dim, 'r') }
       if (y0 <= 0 && y1 >= 0) px.rect(bx, Y(0), bw, 1, c || C.dim); if (x0 <= 0 && x1 >= 0) px.rect(X(0), by, 1, bh, c || C.dim) },
-    plot(f, c, t) { let py = null; for (let s = 0; s <= bw; s += 2) { const y = f(x0 + s / bw * (x1 - x0)), q = typeof y === 'number' && isFinite(y) ? Math.max(by - 2, Math.min(by + bh + 2, Y(y))) : null; if (py !== null && q !== null && Math.abs(q - py) < bh) px.line(bx + s - 2, py, bx + s, q, c || C.gold, t || 2); py = q } },
+    plot(f, c, t) {   // the curve is cut exactly where it leaves the box, never bent along the edge; a jump (an asymptote) is left as a gap
+      const top = by, bot = by + bh, val = x => { const y = f(x); return typeof y === 'number' && isFinite(y) ? y : null }; let pv = null, ps = 0;
+      for (let s = 0; s <= bw; s += 1) { const v = val(x0 + s / bw * (x1 - x0));
+        if (pv !== null && v !== null) { let ax = bx + ps, ay = Y(pv), cx = bx + s, cy = Y(v), ok = !((ay < top && cy < top) || (ay > bot && cy > bot));
+          if (ok && Math.abs(cy - ay) > bh / 2) { const m = val(x0 + (s - .5) / bw * (x1 - x0)); ok = m !== null && m >= Math.min(pv, v) && m <= Math.max(pv, v) }
+          if (ok) { const cut = (e) => { const k = (e - ay) / (cy - ay); return ax + (cx - ax) * k };
+            if (ay < top) { ax = cut(top); ay = top } else if (ay > bot) { ax = cut(bot); ay = bot }
+            if (cy < top) { cx = cut(top); cy = top } else if (cy > bot) { cx = cut(bot); cy = bot }
+            px.line(ax, ay, cx, cy, c || C.gold, t || 2) } }
+        pv = v; ps = s } },
     dot(x, y, c, label) { px.disc(X(x), Y(y), 3, c || C.ink); if (label != null) px.tag(String(label), X(x), Y(y) - 14, c || C.ink) } } };
 const __view3 = (yaw, pitch, scale, cx, cy) => { const cw = Math.cos(yaw), sw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); return (x, y, z) => { const xr = x * cw - y * sw, yr = x * sw + y * cw; return [cx + xr * scale, cy + (yr * sp - z * cp) * scale, yr * cp + z * sp] } };
 self.onmessage = e => { const m = e.data; try {

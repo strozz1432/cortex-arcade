@@ -192,71 +192,138 @@
 .cardfig{flex:0 1 640px;width:min(640px,100%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .cardfig .hint{margin:0;font-size:18px;text-align:center}
 
-/* ---------- maths lab pop-up ---------- */
-.mlab{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0d0a1cd9;animation:mfade .15s steps(3)}
+/* ---------- calculator pop-up (sums, graphs, 3D, shapes) ---------- */
+.mlab{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0d0a1ce6;animation:mfade .15s steps(3)}
 @keyframes mfade{from{opacity:0}}
-.mlab-win{width:min(1280px,calc(100vw - 32px));height:min(860px,calc(100vh - 32px));display:flex;flex-direction:column;animation:enter .25s cubic-bezier(.2,.9,.3,1.25)}
-.mlab-bar{display:flex;align-items:center;gap:14px;padding:10px 12px;border-bottom:4px solid var(--line)}
-.mlab-bar>b{font:12px var(--display);font-weight:400;color:var(--gold)}
-.mlab-tabs{display:flex;gap:8px;margin-right:auto;flex-wrap:wrap}
-.mlab .btn.on{background:var(--teal);color:var(--line)}
-.mlab-body{flex:1;min-height:0;display:flex;gap:14px;padding:14px}
-.mlab-side{flex:none;width:320px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:2px 6px 8px 2px}
+.mlab-win{width:min(1240px,calc(100vw - 32px));height:min(820px,calc(100vh - 32px));display:flex;flex-direction:column;animation:enter .25s cubic-bezier(.2,.9,.3,1.25)}
+.mlab button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
+.mlab button:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+.mlab-bar{display:flex;align-items:flex-end;gap:18px;padding:12px 14px 0;background:var(--panel2);border-bottom:4px solid var(--line)}
+.mlab-bar>b{font:13px var(--display);font-weight:400;color:var(--gold);padding-bottom:14px}
+.mlab-tabs{display:flex;gap:6px;margin-right:auto}
+.mlab-tabs button{font:9px var(--display);color:var(--dim);background:var(--bg);border:4px solid var(--line);border-bottom:0;padding:11px 14px 12px;margin-bottom:-4px;transition:color .12s,background .12s}
+.mlab-tabs button:hover{color:var(--ink)}
+.mlab-tabs button.on{background:var(--panel);color:var(--teal);padding-bottom:16px}
+.mlab-x{align-self:center;margin-bottom:10px;font:9px var(--display)!important;color:var(--dim)!important;background:none;border:0;padding:8px 4px;display:flex;align-items:center;gap:8px}
+.mlab-x:hover{color:var(--ink)!important}
+.mlab-body{position:relative;flex:1;min-height:0;display:flex;gap:16px;padding:16px}
+.mlab-side{flex:none;width:340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:0 6px 4px 0}
 .mlab-main{flex:1;min-width:0;display:flex}
-.mlab-host{flex:1;min-width:0;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.mlab-help{color:var(--dim);font-size:19px;line-height:1.15}
+.ms-head{display:flex;align-items:center;gap:14px}
+.ms-head .lbl{margin-right:auto;color:var(--ink)}
+.mlink{font:8px var(--display)!important;color:var(--dim)!important;background:none;border:0;padding:6px 0;border-bottom:2px solid transparent}
+.mlink:hover{color:var(--gold)!important;border-bottom-color:var(--gold)}
+/* keys: one look for every keypad in the pop-up */
+.mkey{font:24px/1 var(--body)!important;color:var(--ink);background:var(--panel2);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);padding:0;min-height:44px;display:flex;align-items:center;justify-content:center;transition:transform .08s,filter .12s,background .12s}
+.mkey:hover{filter:brightness(1.25)}
+.mkey:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.mkey.txt{font:8px var(--display)!important;min-height:40px}
+.mkey.on{background:var(--teal);color:var(--line)}
+/* graph canvas fills its side; its controls sit on top of it */
+.mlab-host{flex:1;min-width:0;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;padding:4px}
+.mlab-host .sbx{position:relative;gap:0}
+.mlab-host .sbx-hint{position:absolute;left:10px;bottom:10px;margin:0;padding:6px 8px;background:#0d0a1cc0;pointer-events:none;text-align:left;max-width:calc(100% - 20px)}
+.mlab-host .sbx-btn{position:absolute;right:10px;top:10px;gap:6px}
+.mlab-host .sbx-btn .btn{font:8px var(--display);box-shadow:0 3px 0 var(--line);padding:9px}
+.mlab-host .sbx-btn .btn:hover{transform:none}
+.mlab-host .sbx-ctl{position:absolute;right:10px;bottom:10px;width:230px;display:flex;flex-direction:column;gap:10px;padding:10px;background:#0d0a1cd0}
+.mlab-host .sbx-ctl:empty{display:none}
+/* the list of lines */
 .mlab-list{display:flex;flex-direction:column;gap:8px}
-.mrow{display:grid;grid-template-columns:14px 1fr 26px;align-items:center;gap:6px}
-.mrow i{width:14px;height:30px;border:3px solid var(--line)}
-.mrow input,.mc-in{width:100%;min-width:0;font:22px/1 var(--body);padding:6px 8px;background:var(--line);color:var(--ink);border:3px solid var(--panel2);border-radius:0;user-select:text;-webkit-user-select:text}
-.mrow input:focus,.mc-in:focus{outline:none;border-color:var(--sky)}
-.mrow .mx{background:none;border:0;font:8px var(--display);color:var(--dim);cursor:pointer;padding:8px 4px}
-.mrow .mx:hover{color:var(--coral)}
-.mrow small{grid-column:2/4;font:18px/1 var(--body);color:var(--teal)}
+.mrow{display:grid;grid-template-columns:10px minmax(0,1fr) 36px 30px;align-items:stretch;background:var(--line);border:3px solid var(--panel2)}
+.mrow:focus-within{border-color:var(--sky)}
+.mrow i{grid-row:1/3;background:transparent}
+.mfld{min-width:0;display:flex;align-items:center}
+.mfld .pfield{flex:1;border:0}
+.mrow .mk,.mrow .mx{background:none;border:0;border-left:3px solid var(--panel);color:var(--dim);font:20px/1 var(--body)}
+.mrow .mx{font-size:26px}
+.mrow .mk{color:var(--gold)}
+.mrow .mk:hover{background:var(--gold);color:var(--line)}
+.mrow .mx:hover{background:var(--coral);color:var(--line)}
+.mrow small{grid-column:2/5;font:19px/1 var(--body);color:var(--teal);padding:5px 8px 6px;border-top:3px solid var(--panel)}
 .mrow small:empty{display:none}
 .mrow small.bad,.mc-res.bad{color:var(--coral)}
-.mlab-row{display:flex;gap:8px;flex-wrap:wrap}
-.mlab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mlab-grid .btn{justify-content:center;padding:9px 4px}
-.mlab-sl{display:flex;flex-direction:column;gap:10px}
-.msl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
-.mlab-help{color:var(--dim);font-size:19px;line-height:1.1}
-.mlab-help b{color:var(--ink);font-weight:400}
-.mcalc{width:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
-.mc-hist{flex:1;min-height:60px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--line)}
-.mc-h{display:flex;justify-content:space-between;gap:12px;background:none;border:0;padding:3px 4px;font:20px/1.1 var(--body);color:var(--dim);cursor:pointer;text-align:left}
-.mc-h b{color:var(--gold);font-weight:400;text-align:right;overflow-wrap:anywhere}
-.mc-h:hover{background:var(--panel2)}
-.mc-in{font-size:28px;padding:10px}
-.mc-res{min-height:30px;font:26px/1.1 var(--body);color:var(--teal);text-align:right;overflow-wrap:anywhere}
-.mc-res small{color:var(--dim);font-size:22px}
-.mc-keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.mc-keys .btn{justify-content:center;padding:12px 2px}
-.mc-keys .btn.wide{grid-column:span 2}
-@media (max-width:820px){.mlab-body{flex-direction:column}.mlab-side{width:auto;max-height:40%}}
+.madd{font:9px var(--display)!important;color:var(--dim)!important;background:none;border:3px dashed var(--panel2);padding:12px}
+.madd:hover:not([disabled]){color:var(--gold)!important;border-color:var(--gold)}
+.madd[disabled]{opacity:.35;cursor:default}
+.mlab-sl{display:flex;flex-direction:column;gap:12px}
+.mlab-sl:empty{display:none}
+.msl{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.ms-cheat{margin-top:auto;border-top:4px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.ms-tog{display:flex;justify-content:space-between;font:9px var(--display)!important;color:var(--ink)!important;background:none;border:0;padding:4px 0}
+.ms-tog span{color:var(--dim);font-size:8px}
+.ms-tog:hover span{color:var(--gold)}
+.ms-rows{display:none;flex-direction:column;gap:2px}
+.ms-cheat.on .ms-rows{display:flex}
+.ms-ex{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px;background:none;border:0;padding:0 6px;text-align:left;overflow:hidden}
+.ms-ex span{font:8px var(--display);color:var(--dim)}
+.ms-ex:hover{background:var(--panel2)}
+.ms-ex:hover span{color:var(--gold)}
+.ms-rows .mlab-help{margin-top:6px}
+.mlab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.mech-go{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.mkey.go{background:var(--gold);color:var(--line);font-size:10px!important;min-height:46px}
+.mkey.go.on{background:var(--coral)}
+.minsp{background:var(--line);border:3px solid var(--panel2);padding:10px 12px;display:flex;flex-direction:column;gap:12px}
+.minsp>b{font:9px var(--display);font-weight:400;color:var(--gold)}
+.minsp .mlab-row{display:flex;gap:16px;flex-wrap:wrap}
+.t-mech .mlab-side{gap:9px}
+.mlab-grid.four{grid-template-columns:repeat(4,1fr);gap:6px}
+.mlab-grid.four .mkey.txt{font-size:7px!important}
+.minsp .sbx-s input{background:var(--panel2)}
+/* the typeset line itself */
+.pfield{position:relative;background:var(--line);border:3px solid var(--panel2);cursor:text;overflow:hidden;line-height:0}
+.pfield:focus-within{border-color:var(--sky)}
+.pfield canvas{display:block}
+.pfield input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;pointer-events:none;font-size:16px;user-select:text;-webkit-user-select:text}
+/* symbol picker */
+.mpal{position:absolute;left:372px;z-index:5;width:316px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.mpal[hidden]{display:none}
+.mpal-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:4px}
+.mpal .mkey{font-size:20px!important;min-height:40px;box-shadow:0 3px 0 var(--line)}
+/* CALCULATE: working on the left, screen and keys on the right */
+.mcalc{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:20px}
+.mc-tape{min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.mc-hist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;background:var(--line);border:3px solid var(--panel2);padding:4px 12px}
+.mc-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:3px solid var(--panel)}
+.mc-h:last-child{border-bottom:0}
+.mc-h:first-child{margin-top:auto}
+.mc-q,.mc-try{background:none;border:0;padding:2px 4px;min-width:0;overflow:hidden;line-height:0;opacity:.8}
+.mc-q:hover,.mc-try:hover{background:var(--panel2);opacity:1}
+.mc-a{flex:none;max-width:60%;background:none;border:0;padding:6px 8px;font:28px/1 var(--body)!important;color:var(--gold)!important;text-align:right;overflow-wrap:anywhere}
+.mc-a[data-a=""]{cursor:default}
+.mc-a:not([data-a=""]):hover{background:var(--gold);color:var(--line)!important}
+.mc-empty{margin:auto 0;padding:10px 0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.mc-empty .lbl{margin-bottom:8px}
+.mc-mem{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:34px}
+.mc-mem:empty::before{content:'Save a value with a = 5, or a rule with f(x) = x^2 + 1. Tap an old answer to use it again.';color:var(--dim);font-size:19px;line-height:1.1}
+.mc-chip{font:20px/1 var(--body)!important;color:var(--teal)!important;background:var(--line);border:3px solid var(--panel2);padding:5px 9px}
+.mc-chip:hover{border-color:var(--teal)}
+.mc-pad{min-height:0;display:flex;flex-direction:column;gap:12px}
+.mc-screen{background:var(--line);border:3px solid var(--panel2);padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.mc-screen:focus-within{border-color:var(--sky)}
+.mc-top{display:flex;justify-content:space-between;font:8px var(--display);color:var(--dim)}
+.mc-mode{color:var(--teal)}
+.mc-in .pfield{border:0;margin:0 -6px}
+.mc-res{min-height:36px;font:36px/1 var(--body);color:var(--teal);text-align:right;overflow-wrap:anywhere}
+.mc-res.bad{font-size:22px;line-height:36px}
+.mc-res small{color:var(--dim);font-size:24px;margin-left:14px}
+.mc-fn{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mc-fn .mkey{font-size:21px!important;min-height:38px;box-shadow:0 3px 0 var(--line);color:var(--sky)}
+.mc-fn .mkey.tog{font:8px var(--display)!important;color:var(--teal)}
+.mc-keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(48px,1fr);gap:8px}
+.mc-keys .mkey{font-size:32px!important}
+.mc-keys .mkey.dig{background:#453a80}
+.mc-keys .mkey.op{color:var(--gold)}
+.mc-keys .mkey.warn{color:var(--coral);font:10px var(--display)!important}
+.mc-keys .mkey[data-k="ans"]{font:10px var(--display)!important}
+.mc-keys .mkey.go{grid-column:span 2;background:var(--gold);color:var(--line);font:20px var(--display)!important}
+@media (max-width:900px){.mlab-body{flex-direction:column}.mlab-side{width:auto;max-height:42%}.mpal{left:16px}.mcalc{grid-template-columns:1fr;overflow-y:auto}.mc-hist{min-height:120px}}
+@media (prefers-reduced-motion:reduce){.mkey,.mlab-tabs button{transition:none}.mlab,.mlab-win{animation:none}}
 
 /* ---------- questions with a diagram or a calculator rule ---------- */
 .qcalc{padding:3px 6px;color:var(--line)}
 .qcalc.yes{background:var(--teal)}
 .qcalc.no{background:var(--coral)}
 .qdia{margin:4px 0 10px}
-
-/* ---------- typeset maths input and the symbol picker ---------- */
-.mlab-body{position:relative}
-.mrow{grid-template-columns:14px 1fr 34px 22px}
-.mrow small{grid-column:2/5}
-.mfld{min-width:0}
-.mfld input{width:100%}
-.mrow .mk{background:var(--panel2);border:3px solid var(--line);color:var(--gold);font:15px/1 var(--body);cursor:pointer;padding:5px 0;height:34px}
-.mrow .mk:hover{background:var(--gold);color:var(--line)}
-.pfield{position:relative;background:var(--line);border:3px solid var(--panel2);cursor:text;overflow:hidden;min-height:42px;line-height:0}
-.pfield:focus-within{border-color:var(--sky)}
-.pfield canvas{display:block}
-.pfield input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;pointer-events:none;font-size:16px;user-select:text;-webkit-user-select:text}
-.mc-in{padding:0;border:0;background:none}
-.mc-h canvas{flex:none;max-width:60%}
-.mpal{position:absolute;left:356px;z-index:5;width:292px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.mpal[hidden]{display:none}
-.mpal-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.mpal-g .btn{justify-content:center;padding:9px 0;font:17px/1 var(--body);box-shadow:0 3px 0 var(--line)}
-.t-calc .mpal{left:auto;right:14px}
-@media (max-width:820px){.mpal{left:14px}}
