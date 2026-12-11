@@ -213,6 +213,7 @@
 .ms-head{display:flex;align-items:center;gap:14px}
 .ms-head .lbl{margin-right:auto;color:var(--ink)}
 .mlink{font:8px var(--display)!important;color:var(--dim)!important;background:none;border:0;padding:6px 0;border-bottom:2px solid transparent}
+.mlink.on{color:var(--teal)!important;border-bottom-color:var(--teal)}
 .mlink:hover{color:var(--gold)!important;border-bottom-color:var(--gold)}
 /* keys: one look for every keypad in the pop-up */
 .mkey{font:24px/1 var(--body)!important;color:var(--ink);background:var(--panel2);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);padding:0;min-height:44px;display:flex;align-items:center;justify-content:center;transition:transform .08s,filter .12s,background .12s}
@@ -262,6 +263,8 @@
 .ms-ex:hover span{color:var(--gold)}
 .ms-rows .mlab-help{margin-top:6px}
 .mlab-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.mech-dim{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.mech-dim .mkey{min-height:32px;box-shadow:none}
 .mech-go{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 .mkey.go{background:var(--gold);color:var(--line);font-size:10px!important;min-height:46px}
 .mkey.go.on{background:var(--coral)}
