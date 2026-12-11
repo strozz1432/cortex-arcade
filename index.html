@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortex Arcade</title>
+<style>
+@font-face{font-family:'Press Start 2P';font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
+@font-face{font-family:'VT323';font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
+:root{
+  /* layout: fixed header strip, one stage below; chunky pixel panels with hard drop shadows */
+  --bg:#1a1630; --panel:#262046; --panel2:#322a5c; --line:#0d0a1c;
+  --ink:#f6ecd2; --dim:#9d93c4;
+  --coral:#ff6b5e; --gold:#ffc94a; --teal:#3ed6b5; --sky:#59b7ff; --pink:#ff8ad0;
+  --display:'Press Start 2P',Menlo,Monaco,monospace;
+  --body:'VT323',Menlo,Monaco,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:22px/1.15 var(--body);overflow:hidden;user-select:none;-webkit-user-select:none;cursor:default;
+  background-image:radial-gradient(var(--panel) 2px,transparent 2px);background-size:32px 32px}
+img,canvas{image-rendering:pixelated}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+#app{height:100%;max-width:1040px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--panel);border:4px solid var(--line);box-shadow:0 6px 0 var(--line)}
+header{display:flex;align-items:center;gap:20px;padding:10px 16px;flex-wrap:wrap}
+.logo{font:14px var(--display);color:var(--gold);text-shadow:3px 3px 0 var(--line);margin-right:auto}
+.logo b{color:var(--coral);font-weight:400}
+.chip{display:flex;align-items:center;gap:8px;font:10px var(--display)}
+.chip img{width:32px;height:32px}
+.xpbar{width:140px;height:16px;background:var(--line);border:3px solid var(--line)}
+.xpbar i{display:block;height:100%;background:var(--teal);transition:width .6s steps(10)}
+#mute{background:none;border:0;font:8px var(--display);color:var(--dim);cursor:pointer;padding:6px}
+#stage{flex:1;min-height:0;overflow:auto;padding:0 4px 12px}
+
+.btn{font:12px var(--display);padding:14px 18px;background:var(--gold);color:var(--line);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.btn.sm{font-size:9px;padding:9px 10px;box-shadow:0 4px 0 var(--line)}
+.btn[disabled]{background:var(--panel2);color:var(--dim);cursor:default;filter:none}
+kbd{font:8px var(--display);background:var(--line);color:var(--ink);padding:4px 5px}
+.lbl{font:9px/1.6 var(--display);color:var(--dim);letter-spacing:.5px}
+.big{font:30px var(--display);text-shadow:4px 4px 0 var(--line)}
+.gold{color:var(--gold)}.teal{color:var(--teal)}.coral{color:var(--coral)}
+h2{font:18px/1.4 var(--display);color:var(--gold);text-shadow:3px 3px 0 var(--line);text-align:center;text-wrap:balance}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+
+.home{display:grid;grid-template-columns:292px 1fr;gap:16px;align-items:start}
+.side{padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.mascot{width:160px;height:160px;animation:bob 1s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.rank{font:10px/1.5 var(--display);color:var(--pink)}
+#spark{width:252px;height:60px;background:var(--line)}
+.week{display:flex;gap:6px}
+.week div{width:28px;display:flex;flex-direction:column;align-items:center;gap:4px;font:8px var(--display);color:var(--dim)}
+.week i{width:24px;height:24px;background:var(--line);border:3px solid var(--line)}
+.week i.part{background:var(--panel2)}
+.week i.full{background:var(--gold)}
+.week .now{color:var(--ink)}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.daily{justify-content:space-between;font-size:14px;padding:20px;width:100%;text-align:left}
+.daily small{font:20px var(--body);display:block;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:12px;text-align:left;background:var(--panel2);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);cursor:pointer;min-width:0}
+.tile:hover{background:#3d3470;transform:translateY(-2px)}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.tile img{width:64px;height:64px}
+.tile b{font:10px/1.4 var(--display);font-weight:400}
+.tile span{color:var(--dim);font-size:20px;line-height:1}
+.tile.done::after{content:"DONE";position:absolute;top:8px;right:8px;font:8px var(--display);background:var(--teal);color:var(--line);padding:4px 5px}
+.tile.wide{flex-direction:row;align-items:center;gap:14px}
+.foot{display:flex;justify-content:flex-end}
+.link{background:none;border:0;font:8px var(--display);color:var(--dim);cursor:pointer;padding:6px}
+
+.run{display:flex;flex-direction:column;gap:16px}
+.runbar{display:flex;align-items:center;gap:18px;padding:10px 14px;flex-wrap:wrap}
+.rname{font:12px var(--display);color:var(--gold);margin-right:auto}
+.rstat{font:10px var(--display)}
+#rhearts{display:flex;gap:4px}
+#rhearts img{width:32px;height:32px}
+.area{min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.how{max-width:56ch;color:var(--ink);font-size:24px;text-wrap:balance}
+.prompt{font:12px/1.5 var(--display);color:var(--sky);min-height:18px}
+.hint{color:var(--dim)}
+.timebar{width:300px;height:10px;background:var(--line)}
+.timebar i{display:block;height:100%;background:var(--coral);transform-origin:left;animation:drain linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.grid{display:grid;--s:min(72px,calc(400px/var(--n)));grid-template-columns:repeat(var(--n),var(--s));gap:8px}
+.cell{width:var(--s);height:var(--s);background:var(--panel2);border:4px solid var(--line);padding:0;cursor:pointer}
+.cell[disabled]{cursor:default}
+.cell.lit{background:var(--gold)}
+.cell.pick{background:var(--sky)}
+.cell.ok{background:var(--teal)}
+.cell.bad{background:var(--coral)}
+.cell.miss{outline:4px dashed var(--gold);outline-offset:-10px}
+.digits{font:34px var(--display);letter-spacing:8px;color:var(--gold);text-shadow:4px 4px 0 var(--line)}
+.digits .bad{color:var(--coral)}.digits .ok{color:var(--teal)}
+.inp{font:28px var(--display);width:min(460px,90%);text-align:center;padding:14px;background:var(--line);color:var(--ink);border:4px solid var(--sky);letter-spacing:4px;user-select:text;-webkit-user-select:text}
+.problem{font:36px var(--display);text-shadow:4px 4px 0 var(--line)}
+.scene{display:grid;grid-template-columns:repeat(4,84px);gap:10px;padding:14px;background:#141127;border:4px solid var(--line)}
+.slot{width:84px;height:84px;display:grid;place-items:center}
+.slot img{width:64px;height:64px}
+.q{font-size:28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.opts{display:grid;grid-template-columns:repeat(var(--c,2),auto);gap:14px}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel2);border:4px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:24px;cursor:pointer;min-width:120px}
+.opt:hover:not([disabled]){background:#3d3470}
+.opt.ok{background:#1f7a66}.opt.bad{background:#a3382f}.opt.pick{background:#2c5f8f}
+.opt img{width:64px;height:64px}
+img.hero{width:96px;height:96px}
+.opt.tall{flex-direction:column;min-width:0;padding:8px}
+.opt.tall img{width:80px;height:80px}
+.sw{width:28px;height:28px;border:3px solid var(--line);display:inline-block}
+.mini{display:grid;grid-template-columns:repeat(4,22px);gap:4px}
+.mini i{width:22px;height:22px;background:var(--line)}
+.mini i.on{background:var(--gold)}
+.matrix{display:grid;grid-template-columns:repeat(3,80px);gap:6px;padding:8px;background:var(--line)}
+.matrix img,.matrix .qm{width:80px;height:80px}
+.matrix .qm{display:grid;place-items:center;font:24px var(--display);color:var(--gold);border:4px dashed var(--gold)}
+.series{font:20px/1.8 var(--display);color:var(--ink)}
+.series b{color:var(--gold);font-weight:400}
+.ref{width:112px;height:112px;border:4px solid var(--gold)}
+.num{font:22px var(--display);width:280px;padding:12px;background:var(--panel2);color:var(--ink);border:4px solid var(--line);text-align:center}
+.num:focus{outline:4px solid var(--gold)}
+.numf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.digit{font:80px var(--display);color:var(--gold);min-height:100px}
+.ss{display:flex;gap:40px;align-items:center;font:44px system-ui;letter-spacing:8px}
+.ss .tg{color:var(--gold);border:4px solid var(--gold);padding:2px 14px}
+.key{display:grid;grid-template-columns:repeat(9,58px);gap:4px}
+.key div{background:var(--panel2);border:4px solid var(--line);padding:4px 0;font:30px system-ui}
+.key small{display:block;font:10px var(--display);color:var(--gold);margin-top:4px}
+.cur{font:84px system-ui;color:var(--gold);min-height:100px}
+.tbl{display:grid;grid-template-columns:auto auto auto auto;gap:4px 22px;font-size:22px;text-align:left}
+.q b.gold{font-weight:400}
+.statrow{display:flex;gap:44px;flex-wrap:wrap;justify-content:center}
+.statrow .lbl{margin-top:10px}
+.banner{font:11px/1.6 var(--display);background:var(--gold);color:var(--line);padding:10px 14px;border:4px solid var(--line);display:flex;align-items:center;gap:10px;animation:pop .4s steps(4)}
+.banner.fire{background:var(--coral)}
+.banner img{width:32px;height:32px}
+@keyframes pop{from{transform:scale(.4)}}
+#combo{position:fixed;right:28px;bottom:24px;font:14px var(--display);color:var(--pink);text-shadow:3px 3px 0 var(--line);z-index:7}
+.float{position:fixed;font:12px var(--display);pointer-events:none;transform:translate(-50%,0);animation:rise .9s steps(9) forwards;text-shadow:2px 2px 0 var(--line);z-index:9;white-space:nowrap}
+@keyframes rise{to{transform:translate(-50%,-70px);opacity:0}}
+.shake{animation:shake .3s steps(4)}
+@keyframes shake{25%{transform:translate(-8px,2px)}50%{transform:translate(7px,-3px)}75%{transform:translate(-5px,3px)}}
+@media (max-width:780px){.home{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.mascot,.shake,.banner{animation:none}}
+</style>
+<link rel="stylesheet" href="study.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="app">
+  <header class="panel">
+    <div class="logo">CORTEX <b>ARCADE</b></div>
+    <div class="chip" title="Day streak"><img id="hflame" alt="streak"><span id="hstreak">0</span></div>
+    <div class="chip">LV <span id="hlv">1</span><div class="xpbar"><i id="hxp"></i></div></div>
+    <div class="chip">BRAIN <span id="hbs" class="teal">0</span></div>
+    <button id="mute" data-a="mute">SOUND ON</button>
+  </header>
+  <main id="stage"></main>
+</div>
+<div id="combo"></div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayKey(d)};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- save ---------- */
+const KEY='cortex-arcade-v1';
+const DEF=()=>({xp:0,streak:0,bestStreak:0,lastDaily:null,daily:{date:null,done:[]},doneDays:[],games:{},history:{},iq:[],mute:false});
+function load(){let raw=null;try{raw=window.__NATIVE_SAVE__||localStorage.getItem(KEY)}catch(e){}
+  try{return Object.assign(DEF(),raw?JSON.parse(raw):{})}catch(e){return DEF()}}
+let S=load();
+function save(){const raw=JSON.stringify(S);try{localStorage.setItem(KEY,raw)}catch(e){}
+  try{window.webkit.messageHandlers.save.postMessage(raw)}catch(e){}}
+
+/* ---------- sound ---------- */
+let AC=null;
+function beep(freq,dur=.08,type='square',vol=.05,when=0){if(S.mute)return;try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const sfx={
+  ok(c=0){const b=520*Math.pow(1.06,Math.min(c,12));beep(b,.07);beep(b*1.5,.1,'square',.05,.07)},
+  bad(){beep(160,.18,'sawtooth',.06);beep(110,.25,'sawtooth',.06,.1)},
+  tick(){beep(880,.04,'square',.03)},
+  click(){beep(660,.04,'square',.03)},
+  level(){[523,659,784,1047,1319].forEach((f,i)=>beep(f,.13,'square',.05,i*.09))},
+  tone(i){beep(300+i*40,.15,'triangle',.08)}
+};
+
+/* ---------- pixel art ---------- */
+/* every sprite is drawn on a 32x32 grid and shown at a multiple of 32px, so each art pixel is a whole number of screen pixels.
+   . empty  # colour  + shadow  - highlight  o cream  k outline */
+const SPR={
+ heart:["................................","................................","................................",".......kkkkkk......kkkkkk.......",".....kk----++kk..kk----++kk.....","....k--######++kk--######++k....","...k-##########--#########++k...","...k-#ooo#################++k...","..k-##ooo##################++k..","..k-##o####################++k..","..k-##o####################++k..",".k+########################+++k.","..k-#######################++k..","..k+######################+++k..","..k+######################+++k..","...k+####################+++k...","...k++#################+++++k...","....k++###############+++++k....",".....k++#############++++kk.....","......k++###########++++k.......",".......k++#########++++k........","........k+#########+++k.........",".........k+#######+++k..........",".........k++#####++++k..........","..........k++###++++k...........","...........k++#++++k............","............k+++++k.............",".............k+++k..............","..............k+k...............","...............k................","................................","................................"],
+ star:["................................","................................","................................","...............kk...............","..............k++k..............","..............k++k..............",".............k-#++k.............",".............k-#++k.............",".............k-#++k.............","............k-###++k............","............k-###++k............","..kkkkkkkkkk-#oo##++kkkkkkkkkk..",".k+++-------##oo####-----+++++k.","..k+++#######o##########+++++k..","...kk++################++++kk...",".....k++##############++++k.....","......k++############++++k......",".......k++##########++++k.......","........k+###########++k........",".........k-#########++k.........","........k-###########++k........","........k-###########++k........","........k-##++++++###++k........","........k-#++++++++##++k........",".......k-+++++kkkk+++#++k.......",".......k+++++k....k+++++k.......",".......k+++kk......kk+++k.......",".......k+kk..........kk+k.......","........k..............k........","................................","................................","................................"],
+ tree:["................................","...............kk...............","..............k++k..............",".............k-#++k.............","............k-###++k............","...........k-##--#++k...........","..........k-###--##++k..........",".........k-#########++k.........",".........k-#########++k.........","........k-###########++k........",".......k+++########+++++k.......","......k++++#########+++++k......",".......kkkk-#######++kkkk.......",".........k-#########++k.........","........k-###########++k........",".......k-#############++k.......","......k-###############++k......",".....k+++############+++++k.....","....k++++#############+++++k....",".....kkkk-###########++kkkk.....","......kk-#############++kk......",".....k--################++k.....","....k-###################++k....","...k+++++++++####+++++++++++k...","..k++++++++++####++++++++++++k..","...kkkkkkkkkk-#++++kkkkkkkkkk...","............k##++++k............","............k##++++k............","............k##++++k............","...........kk##++++kk...........","..........k++++++++++k..........","...........kkkkkkkkkk..........."],
+ house:["................................","...............kk...............","..............k++k..............",".............k-#++k..kkkk.......","............k-###++kk--++k......","...........k-#####++k-#++k......","..........k-########-##++k......",".........k-############++k......","........k-#############++k......",".......k-##############++k......","......k-###############++k......",".....k-#################++k.....","....k-###################++k....","...k+####################+++k...","..k++####################++++k..","...k++++++++++++++++++++++++k...","....k-###################++k....","....k-###################++k....","....k-#ookoo#########oooo++k....","....k-#ookoo#########oooo++k....","....k-#kkkkk#########kkkk++k....","....k-#ookoo##+++++##oooo++k....","....k-#ookoo##+++++##oooo++k....","....k-########+++++######++k....","....k-########+++++######++k....","....k-########+++o+######++k....","....k-########+++++######++k....","....k-########+++++######++k....","....k++++++++++++++++++++++k....","....k++++++++++++++++++++++k....",".....kkkkkkkkkkkkkkkkkkkkkk.....","................................"],
+ fish:["................................","................................","................k...............","...............k+k..............","..............k++k..............",".............k-#++k.............","...........kk-##++k.............","..........k--###++k.............","........kk-######++k.........k..","......kk--#######++kk.......k+k.",".....k--###########++k....kk++k.","....k-######+#######++k..k--++k.","...k-ooo####+########++kk-##++k.","..k-#kko###+###########--###++k.",".k-##kko###+################++k.",".k-#######+#################++k.",".k-#######+#################++k.","kkk#######+##+########+#+###++k.",".k++#######+#++++####+++++##++k.","..k++######+#+++++##++++k+++++k.","...k++######+#++###++++k.k++++k.","....k+++####+#+##+++++k...kk++k.",".....k+++++++++++++++k......k+k.","......kk+++++++++++kk........k..","........kkkkk+kkkkk.............",".............k..................","................................","................................","................................","................................","................................","................................"],
+ key:["................................","................................",".........k......................","......kkk+kkk...................","....kk---#--+kk.................","...k--#######-+k................","..k-###########+k...............","..k-###########+k...............",".k-####kkk######+kkkkkkkkkkkkk..",".k-###k...k######------------+k.",".k-##k.....k#################+k.","k+###k.....k#################+k.",".k-##k.....k####++++++##+++##+k.",".k-###k...k#####+kkkkk-#+kk-#+k.",".k+####kkk#####++k...k-#+kk-#+k.","..k-###########+k....k-#+kk-#+k.","..k+##########++k....k-#+kk+++k.","...k++######+++k.....k-#+k.kkk..","....kk+++++++kk......k+++k......","......kkk+kkk.........kkk.......",".........k......................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................","................................"],
+ mushroom:["................................","................................","............kkkkkkkkk...........","..........kk-------++kk.........","........kk--#######ooo+kk.......","......kk--########ooooo++kk.....",".....k--#########ooooooo#++k....","....k-##ooo######ooooooo##++k...","...k-##ooooo#####ooooooo###++k..","...k-##ooooo######ooooo####++k..","..k-###ooooo#######ooo######++k.","..k-####ooo#################++k.",".k-##########ooo#######ooo###++k",".k-##########ooo#######ooo###++k",".k-##########ooo#######ooo##+++k",".k-#########################+++k",".k+++++++++########+++++++++++k.",".k+++++++++########+++++++++++k.","..kkkkkkkkk++++++++++kkkkkkkkk..","..........kooooooo---k..........","..........kooooooo---k..........","..........kooooooo---k..........","..........kooooooo---k..........","..........kooooooo---k..........","..........kooooooo---k..........","..........kooooooo---k..........",".........koooooooo----k.........",".........koooooooo----k.........",".........koooooooo----k.........",".........koooooooo----k.........","..........kkkkkkkkkkkk..........","................................"],
+ moon:["................................","................................","............kkkk................",".........kkk++++k...............","........k--++++k.........k......","......kk-##+++k.........kok.....",".....k--##+++k.........koook....","....k-####+++k..........kok.....","....k-####++k............k......","...k-#####++k...................","..k-#####+++k...................","..k-######++k...................","..k-#####++k....................",".k-#######++k...............k...",".k-#######++k..............kok..",".k-#######++k...............k...",".k-##+++##++k...................",".k-##+++###++k..................",".k+##+++###++k..................",".k+#########++k.................","..k-#########++k................","..k+##########++kk.........k....","..k++###########++kkkk.kkkk+k...","...k+#####+#######--++k-+++k....","....k+###+++##########-+++k.....","....k+++##+##########+++++k.....",".....k+++###########+++++k......","......kk++++#####++++++kk.......","........k+++++++++++++k.........",".........kkk+++++++kkk..........","............kkkkkkk.............","................................"],
+ ghost:["................................",".............kkkkkkk............","..........kkk-----++kkk.........",".........k---#######-++k........","........k-############++k.......",".......k-##############++k......","......k-################++k.....",".....k-##################++k....","....k-####################++k...","....k-####################++k...","...k-####oooo######oooo####++k..","...k-####oooo######oooo####++k..","...k-####okko######okko####++k..","...k-####okko######okko####++k..","...k-####oooo######oooo####++k..","...k-######################++k..","...k-######################++k..","...k-######################++k..","...k-########k####k########++k..","...k-#########kkkk#########++k..","...k-######################++k..","...k-######################++k..","...k-######################++k..","...k-######################++k..","...k-######################++k..","...k-######################++k..","...k-#+++++##+++++##+++++##++k..","...k-#+++++##+++++##+++++##++k..","...k++++kkk++++kkk++++kkk++++k..","...k++++k.k++++k.k++++k.k++++k..","....kkkk...kkkk...kkkk...kkkk...","................................"],
+ cat:["................................","...k........................k...","..k+k......................k+k..","..k++kk..................kk++k..","..k-#++k................k--++k..","..k-##++k..............k-#+++k..","..k-#+#++kk.....k....kk-#++++k..","..k-#++##++kkkkk+kkkk--#+++++k..","..k-#+++###-----#----##++++++k..","..k-#+++################+++++k..","..k-#+####################+++k..","..k-#######################++k..","..k-#######################++k..","..k+#######################++k..","..k+####oooo########oooo###++k..","...k-###okko########okko###++k..","..k-####okko########okko####++k.","..k-####oooo########oooo####++k.","..k-########################++k.","..k+#######################+++k.","..kooooo#######kk#######ooooo+k.","...k-##########kk##########++k..","...k+#########k##k########+++k..","...koooo################oooook..","....k++#################++++k...",".....k+++#############+++++k....","......k++++#########++++++k.....",".......kk+++++++++++++++kk......",".........kk+++++++++++kk........","...........kkkkk+kkkkk..........","................k...............","................................"],
+ apple:["................................","........................k.......","...............kk.....kk-k......","..............kkkk..kk--k.......","..............kkkkkk----k.......","..............kkkk-----k........","..............kkkk-----k........",".........kkkkkkkkkkkk-kk........",".......kk---++++++k---++kk......","......k--#####+kk--#####++k.....",".....k-#########-########++k....","....k-####################++k...","...k-#ooo##################++k..","...k-#ooo##################++k..","..k-##o#####################++k.","..k-##o#####################++k.","..k-##o#####################++k.","..k-########################++k.",".k+#########################+++k","..k-########################++k.","..k-########################++k.","..k+#######################+++k.","..k+#######################+++k.","...k+#####################+++k..","...k++###################++++k..","....k++#################++++k...",".....k+++####+++++####+++++k....","......k+++++++++++++++++++k.....",".......kk++++++kkk++++++kk......",".........kkkkkk...kkkkkk........","................................","................................"],
+ gem:["................................","................................","........kkkkkkkkkkkkkkkk........",".......kk-------k######kk.......","......k-k------kk######k#k......",".....k---k-----k#k####k###k.....","....k----k----k-#k####k####k....","....koo--k----k-##k###k####k....","...k-oo---k--k--##k##k######k...","..k-------k--k--###k#k#######k..","..k-------k-k---###k#k#######k..",".k---------kk---####k#########k.",".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.","..k########k----####k++++++++k..","..k#########k---####k++++++++k..","...k########koo-###k++++++++k...","....k#######koo-###k+++++++k....",".....k######koo-###k++++++k.....","......k######oo-###k+++++k......","......k######k--##k++++++k......",".......k#####k--##k+++++k.......","........k#####k-##k++++k........",".........k####k-##k+++k.........","..........k###k-##k++k..........","..........k###k-#k+++k..........","...........k###k#k++k...........","............k##k#k+k............",".............k#k#kk.............",".............k#kk+k.............","..............k#kk..............","...............kk...............","................................"],
+ boat:["................................","...............kk...............","..............k++k..............","..............k++k..............","..............k++ok.............","..............k++ook............","..............k++oook...........",".............kk++oook...........","............kok++ooook..........","...........kook++oooook.........","..........koook++ooooook........",".........kooook++ooo-ook........","........koooook++ooo--ook.......","........koooook++ooo---ook......",".......kooooook++ooo----ook.....","......koooooook++ooo-----ok.....",".....kooooooook++ooo------ok....","....koooooooook++ooo-------ok...","...kooooooooook++ooo--------ok..","....kkkkkkkkkkk++kkkkkkkkkkkk...","..............k++k..............","..kkkkkkkkkkkkk++kkkkkkkkkkkkk..",".k----------------------------k.",".k+#######################+++k..","..k+#####################++++k..","..k++###oo####oo####oo###+++k...","...k+###oo####oo####oo##+++k....","....k+#################++++k....","....k+++++++++++++++++++++k.....",".....k+++++++++++++++++++k......","......kkkkkkkkkkkkkkkkkkk.......","................................"],
+ bolt:["...................kkkkk........","..................k--+++k.......",".................k-#+++k........","................k-##+++k........","...............k-#oo++k.........","..............k-##oo++k.........","..............k-oo+++k..........",".............k-#oo++k...........","............k-###+++k...........","...........k-###+++k............","..........k-#####++k............",".........k-#####++kkkkkkkkk.....",".........k-#######-----++++k....","........k-############++++k.....",".......k-############++++k......","......k+++++++######++++k.......",".....k++++++++#####++++k........","......kkkkkkkk-###++++k.........",".............k-##++++k..........","............k-##++++k...........","............k-##+++k............","............k-#+++k.............","...........k-#++++k.............","...........k-++++k..............","...........k++++k...............","...........k+++k................","..........k+++k.................","..........k++k..................","..........k+k...................",".........k+k....................","..........k.....................","................................"],
+ crown:["................................","................................","...............kkk..............","..............koo+k.............",".............k+oo++k............",".kkkk........k+++++k........kkkk","k--++k........k-++k........k--++","k-#++k........k++k.........k-#++","k++++k.......k-#++k........k++++","k+#++k......k-###++k.......k++++",".k++k.......k-###++k.......k++kk",".k+++k.....k-#####++k.....k+++k.","..k++k.....k-#####++k....k-++k..","..k-++k...k-#######++k...k-++k..","..k-#++k.k-#########++k.k-#++k..","..k-##++kk-#########++kk-##++k..","..k-####--############--###++k..","..k-#######################++k..","..k+######################+++k..","..k+######################+++k..","...k-#####################++k...","...k-#####################++k...","...k-#####################++k...","...k-#####################++k...","...k-+++++++++++++++++++++++k...","...k-##########oo#########++k...","...k-###oo####oooo####oo##++k...","...k++++oo++++oooo++++oo++++k...","...k+++++++++++oo+++++++++++k...","....kkkkkkkkkkkkkkkkkkkkkkkk....","................................","................................"]
+};
+const ART={
+ flame:["................................","...............kk...............","..............k++k..............","..............k-++k.............",".............k-##++k....k.......",".............k-##++k...k+k......",".............k-###++k.k++k......","............k-#####++kk+++k.....","............k-######++k++++k....","............k-######++kk++k.....","........k..k-########++kkk......",".......k+k.k-#########++k.......","......k-++kk-##########++k......",".....k-#++k-############++k.....","....k-####-####--########++k....","....k-#########---#######++k....","....k-########-----######++k....","....k-########------#####++k....","...k-#########-------####++k....","...k-######-#--------#####++k...","...k-######----------#####++k...","...k+#####-----oo----####+++k...","...k+#####----oooo----##++++k...","....k+####---oooooo---##+++k....","....k+####---oooooo---#+++k.....",".....k+####--oooooo--#++++k.....",".....k++###--ooooo--#++++k......","......k++###--oooo--++++k.......",".......k+++##-oooo-++++k........","........k++++++++++++kk.........",".........kk++++++++kk...........","...........kkkkkkkk............."],
+ brain:["................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##+#######+##+####++k.","..k-####+####++###++####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....",".........k-#++k...k-#++k........","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."],
+ brainIdle:[["................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##+#######+##+####++k.","..k-####+####++###++####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....",".........k-#++k...k-#++k........","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."],["................................","................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##++#####++##+####++k.","..k-####+#####+###+#####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."],["................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##+#######+##+####++k.","..k-####+####++###++####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....",".........k-#++k...k-#++k........","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."],["................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##+#######+##+####++k.","..k-####+####++###++####+###++k.",".k-++#######################+++k",".k-##++###################++#++k","k+###########################+++",".k+#########################+++k",".k+#####kkkkk######kkkkk####+++k","..k-########################++k.","..k-########################++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....",".........k-#++k...k-#++k........","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."]],
+ brainWalk:[["................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##+#######+##+####++k.","..k-####+####++###++####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++###+++++++k..","....k+++++##+++++++###++++++k...",".....kkkkk-#++kkkkk+++++kkkk....",".........k-#++k...k+++++k.......","........kk-#++k....kkkkk........",".......k++++++k.................",".......k++++++k.................","........kkkkkk.................."],["............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##++#####++##+####++k.","..k-####+#####+###+#####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....",".........k-#++k...k-#++k........",".........k-#++k...k-#++k........","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."],["................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##+#######+##+####++k.","..k-####+####++###++####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k+++++###+++++++##++++++++k..","....k++++###+++++++##+++++++k...",".....kkkk+++++kkkkk-#++kkkkk....","........k+++++k...k-#++k........",".........kkkkk....k-#++kk.......","..................k++++++k......","..................k++++++k......","...................kkkkkk......."],["............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##++#####++##+####++k.","..k-####+#####+###+#####+###++k.",".k-++#######################+++k",".k-##++#ooooo######ooooo##++#++k","k+######ooooo######ooooo#####+++",".k+#####ookko######ookko####+++k",".k+#####ookko######ookko####+++k","..k-####ooooo######ooooo####++k.","..k-####ooooo######ooooo####++k.","..k-ooo##################ooo++k.",".k+#ooo#####k######k#####ooo+++k","..k+#########kkkkkk########+++k.","..k++#####################++++k.","...k++++++##+++++++##++++++++k..","....k+++++##+++++++##+++++++k...",".....kkkkk-#++kkkkk-#++kkkkk....",".........k-#++k...k-#++k........",".........k-#++k...k-#++k........","........kk-#++k...k-#++kk.......",".......k++++++k...k++++++k......",".......k++++++k...k++++++k......","........kkkkkk.....kkkkkk......."]],
+ brainCheer:[["................................","................................","............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##++#####++##+####++k.","..k-####+#####+###+#####+###++k.",".k-++#######################+++k",".k-##++###################++#++k","k+########k##########k#######+++",".k+######k#k########k#k#####+++k",".k+#####k###k######k###k####+++k","..k-####k###k######k###k####++k.","..k-########################++k.","..k-ooo##################ooo++k.",".k+#ooo######kkkkkk######ooo+++k","..k+#########kooook########+++k.","..k++########kooook#######++++k.","...k+++##+++++++++++++##+++++k..","....k++##+++++++++++++##++++k...",".....kk-#++kkkkkkkkkkk-#++kk....",".....kk-#++k.........k-#++kk....","....k++++++k.........k++++++k...","....k++++++k.........k++++++k...",".....kkkkkk...........kkkkkk...."],["............k.......k...........","..........kk+kk...kk+kk.........",".........k--#++kkk--#++k........","....kkkkk-#####-+-####++kkkkk...","...k-----#######+#######---++k..","..k-####+#######+#######+###++k.","..k-####+#######+#######+###++k.","..k-#####+#####+#######+####++k.","..k-######+###+#######+#####++k.","..k-######+###########+#####++k.","..k-#####+##++#####++##+####++k.","..k-####+#####+###+#####+###++k.",".k-++#######################+++k",".k-##++###################++#++k","k+########k##########k#######+++",".k+######k#k########k#k#####+++k",".k+#####k###k######k###k####+++k","..k-####k###k######k###k####++k.","..k-########################++k.","..k-ooo##################ooo++k.",".k+#ooo######kkkkkk######ooo+++k","..k+#########kooook########+++k.","..k++########kooook#######++++k.","...k+++##+++++++++++++##+++++k..","....k++##+++++++++++++##++++k...",".....kk-#++kkkkkkkkkkk-#++kk....","......k-#++k.........k-#++k.....","......k-#++k.........k-#++k.....",".....kk-#++k.........k-#++kk....","....k++++++k.........k++++++k...","....k++++++k.........k++++++k...",".....kkkkkk...........kkkkkk...."]],
+ neuron:["................................","...............kk...............","..............k++k..............",".............kk++kk.............","............k++++++k............","............k++++++k............",".......kk....kk++kk....kk.......","......k++k...kk++kk...k++k......","......k+++kkk--##++kkk+++k......",".......k+#---######--+++k.......","........k-###########++k........","........k-###########++k........","....kk..k-###########++k..kk....","...k++kk-#############++kk++k...","..kk++kk-#############++kk++kk..",".k++++++##############++++++++k.",".k++++++##############++++++++k.","..kk++kk+############+++kk++kk..","...k++kk+############+++kk++k...","....kk..k-###########++k..kk....","........k-###########++k........","........k++++####++++++k........",".......k++++++++++++++++k.......","......k+++kkk++++++kkk+++k......","......k++k...kk++kk...k++k......",".......kk....kk++kk....kk.......","............k++++++k............","............k++++++k............",".............kk++kk.............","..............k++k..............","...............kk...............","................................"],
+ neuron2:["...............kk...............","..............kook..............",".............kkookk.............","............k++++++k............","............k++++++k............",".............kk++kk.............",".......kk.....k++k.....kk.......","......k++k...kk++kk...k++k......","......k+++kkk--##++kkk+++k......",".......k+#---######--+++k.......","........k-###########++k........","........k-###########++k........","...kk...k-###########++k...kk...","..k++k.k-#############++k.k++k..",".kk++kkk-#############++kkk++kkk","koo+++++##############++++++++oo","koo+++++##############++++++++oo",".kk++kkk+############+++kkk++kkk","..k++k.k+############+++k.k++k..","...kk...k-###########++k...kk...","........k-###########++k........","........k++++####++++++k........",".......k++++++++++++++++k.......","......k+++kkk++++++kkk+++k......","......k++k...kk++kk...k++k......",".......kk.....k++k.....kk.......",".............kk++kk.............","............k++++++k............","............k++++++k............",".............kk++kk.............","..............kook..............","..............kook.............."],
+ folder:["................................","................................","................................","................................","..kkkkkkkkkkkk..................",".k++++++++++++k.................",".k++++++++++++k.................",".k++++++++++++kkkkkkkkkkkkkkkk..",".k++++++++++++++++++++++++++++k.",".k++++++++++++++++++++++++++++k.",".k++++oooooooooooooooooooo++++k.",".k++++ookkkkkkkkkkkkkooooo++++k.",".k++++oooooooooooooooooooo++++k.",".k-###oooooooooooooooooooo##++k.",".k----------------------------k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k--########################++k.",".k++++++++++++++++++++++++++++k.",".k++++++++++++++++++++++++++++k.","..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..","................................","................................","................................"],
+ folderOpen:["................................","................................",".....kkkkkkkkkkkkkkkkkk.........","....koooooooooooooooo--k........","..kkkoooooooooooooooo--k........",".k+++ookkkkkkkkkkkkoo--k........",".k+++oooooooooooooooo--k........",".k+++oooooooooooooooo--kkkkk....",".k+++ookkkkkkkkkkkkkk--+++++k...",".k+++oooooooooooooooo--+++++k...",".k+++oooooooooooooooo--+++++k...",".k+++ookkkkkkkkkooooo--+++++k...",".k+++oooooooooooooooo--+++++k...",".k+++oooooooooooooooo--+++++k...",".k+++oooooooooooooooo--+++++kkk.",".k-###-------------------------k",".k-#########################+++k",".k-#########################++k.",".k-########################+++k.",".k-########################+++k.",".k-########################++k..",".k-#######################+++k..",".k-#######################+++k..",".k-#######################++k...",".k-#######################++k...",".k-#######################++k...",".k++++++++++++++++++++++++++k...",".k++++++++++++++++++++++++++k...","..kkkkkkkkkkkkkkkkkkkkkkkkkk....","................................","................................","................................"]
+};
+const FLAME=ART.flame,BRAIN=ART.brain;
+const COLS=[{n:'RED',h:'#ff5d5d'},{n:'YELLOW',h:'#ffd23f'},{n:'GREEN',h:'#4fd66b'},{n:'BLUE',h:'#4aa8ff'},{n:'PURPLE',h:'#a77bff'},{n:'PINK',h:'#ff8ad0'}];
+function shade(hex,f){const n=parseInt(hex.slice(1),16);return `rgb(${(n>>16)*f|0},${((n>>8)&255)*f|0},${(n&255)*f|0})`}
+const urlCache={};
+function tint(hex,f){const n=parseInt(hex.slice(1),16),m=v=>(v+(255-v)*f)|0;return `rgb(${m(n>>16)},${m((n>>8)&255)},${m(n&255)})`}
+function rowsURL(rows,color){const k=color+rows.join('');if(urlCache[k])return urlCache[k];
+  const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d'),pal={'#':color,'+':shade(color,.62),'-':tint(color,.38),o:'#fff6e0',k:'#120e24'};
+  rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){if(row[i]==='.')continue;x.fillStyle=pal[row[i]];x.fillRect(i,j,1,1)}});
+  return urlCache[k]=c.toDataURL()}
+const spriteURL=(name,color,px=6)=>rowsURL(SPR[name],color,px);
+const HEART=spriteURL('heart','#ff5d5d',3),HEART0=spriteURL('heart','#3a3266',3),FLAME_URL=rowsURL(FLAME,'#ff8a3d',3),MASCOT=rowsURL(BRAIN,'#ff8ad0'),MASCOT2=rowsURL(ART.brainWalk[0],'#ff8ad0');
+
+/* ---------- juice ---------- */
+const fx=$('#fx'),fxc=fx.getContext('2d');let parts=[],fxOn=false;
+function sizeFx(){fx.width=innerWidth;fx.height=innerHeight}
+addEventListener('resize',sizeFx);sizeFx();
+function burst(x,y,n=18){if(RM)return;const cols=['#ffc94a','#3ed6b5','#ff8ad0','#59b7ff','#ff6b5e'];
+  for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*10,vy:-Math.random()*9-2,life:35+Math.random()*20,c:pick(cols),s:pick([4,6,8])});
+  if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(){fxc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.life--;fxc.fillStyle=p.c;fxc.fillRect(Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.s,p.s)}
+  if(parts.length)requestAnimationFrame(fxLoop);else fxOn=false}
+function floatText(txt,x,y,color){if(RM)return;const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';d.style.color=color||'var(--gold)';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
+function center(el){const r=(el||$('#stage')).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+function shake(){const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+
+/* ---------- screen plumbing ---------- */
+let timers=[],intervals=[],keyH=null,token=0,run=null,iq=null;
+function T(fn,ms){const k=token;timers.push(setTimeout(()=>{if(k===token)fn()},ms))}
+function reset(){token++;timers.forEach(clearTimeout);timers=[];intervals.forEach(clearInterval);intervals=[];keyH=null;$('#combo').textContent=''}
+function show(html){$('#stage').innerHTML=html;$('#stage').scrollTop=0}
+document.addEventListener('keydown',e=>{if(keyH)keyH(e)});
+const ACT={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;sfx.click();const [a,arg]=b.dataset.a.split(':');if(ACT[a])ACT[a](arg,b)});
+
+/* ---------- progression ---------- */
+const plevel=()=>Math.floor(Math.sqrt(S.xp/150))+1;
+const RANKS=[[30,'GRAND CORTEX'],[20,'MIND MAGE'],[16,'CORTEX CAPTAIN'],[12,'MEMORY KNIGHT'],[8,'PATTERN HUNTER'],[5,'SYNAPSE SCOUT'],[3,'BRIGHT SPARK'],[1,'SLEEPY NEURON']];
+const rank=lv=>RANKS.find(r=>lv>=r[0])[1];
+const streak=()=>(S.lastDaily===dayKey()||S.lastDaily===dayAdd(-1))?S.streak:0;
+function brainScore(){let t=0;for(const id of ORDER){const g=S.games[id];if(g&&g.skill)t+=1000*(1-Math.exp(-g.skill/GAMES[id].scale))}return Math.round(t/ORDER.length)}
+function hud(){const lv=plevel(),a=(lv-1)**2*150,b=lv**2*150;$('#hlv').textContent=lv;$('#hxp').style.width=((S.xp-a)/(b-a)*100)+'%';
+  $('#hstreak').textContent=streak();$('#hbs').textContent=brainScore();$('#mute').textContent=S.mute?'SOUND OFF':'SOUND ON'}
+ACT.mute=()=>{S.mute=!S.mute;save();hud()};
+
+/* ---------- shared multiple-choice ---------- */
+function ask(area,qHTML,opts,cols,cb,reveal=true){
+  area.innerHTML=`<div class="q">${qHTML}</div><div class="opts" style="--c:${cols}">${opts.map((o,i)=>`<button class="opt${o.tall?' tall':''}" data-i="${i}"><kbd>${i+1}</kbd>${o.html}</button>`).join('')}</div>`;
+  let locked=false;
+  const choose=i=>{if(locked||!opts[i])return;locked=true;keyH=null;const bs=area.querySelectorAll('.opt');
+    bs.forEach((b,j)=>{b.disabled=true;if(reveal&&opts[j].ok)b.classList.add('ok')});
+    if(reveal){if(!opts[i].ok)bs[i].classList.add('bad')}else bs[i].classList.add('pick');
+    cb(!!opts[i].ok,bs[i])};
+  area.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i)};
+  keyH=e=>{const i=+e.key-1;if(i>=0&&i<opts.length){e.preventDefault();choose(i)}};
+}
+
+/* ---------- the six training games ---------- */
+const sw=c=>`<i class="sw" style="background:${c.h}"></i>`;
+const sprOpt=t=>({html:`<img src="${spriteURL(t,'#c9bfee')}" alt="">${t.toUpperCase()}`});
+function makeQs(items,qn){
+  const all=Object.keys(SPR),present=items.map(i=>i.t),absent=all.filter(t=>!present.includes(t)),used=new Set(),qs=[];
+  const fresh=()=>{const it=pick(items.filter(i=>!used.has(i.t)))||pick(items);used.add(it.t);return it};
+  for(const k of shuffle(['color','where','count','which','color','where'])){
+    if(qs.length>=qn)break;
+    if(k==='color'){const it=fresh();
+      qs.push({q:`What color was the ${it.t.toUpperCase()}?`,opts:shuffle([it.c,...shuffle(COLS.filter(c=>c!==it.c)).slice(0,3)]).map(c=>({html:sw(c)+c.n,ok:c===it.c}))})}
+    else if(k==='where'){const it=fresh();
+      const others=shuffle(present.filter(t=>t!==it.t)).concat(shuffle(absent)).slice(0,3);
+      qs.push({q:`What was in this spot?<div class="mini">${[...Array(12)].map((_,i)=>`<i${i===it.slot?' class="on"':''}></i>`).join('')}</div>`,
+        opts:shuffle([it.t,...others]).map(t=>({...sprOpt(t),ok:t===it.t}))})}
+    else if(k==='count'){const n=items.length,base=Math.max(1,n-rnd(0,3));
+      qs.push({q:'How many things were in the picture?',opts:[0,1,2,3].map(i=>({html:String(base+i),ok:base+i===n}))})}
+    else{const it=fresh();
+      qs.push({q:'Which of these was in the picture?',opts:shuffle([it.t,...shuffle(absent).slice(0,3)]).map(t=>({...sprOpt(t),ok:t===it.t}))})}
+  }
+  return qs;
+}
+function mathProblem(L){
+  const M=Math.round(10*Math.pow(1.2,L)),m=Math.max(3,Math.round(3*Math.pow(1.1,L)));
+  const ops=['+'];if(L>=2)ops.push('-');if(L>=3)ops.push('x');if(L>=5)ops.push('/');if(L>=8)ops.push('sq');if(L>=10)ops.push('mix');
+  let a,b,c;
+  switch(pick(ops)){
+    case '+':a=rnd(M/4|0||1,M);b=rnd(M/4|0||1,M);return{t:`${a} + ${b}`,v:a+b};
+    case '-':a=rnd(M/3|0||2,M);b=rnd(1,a);return{t:`${a} − ${b}`,v:a-b};
+    case 'x':a=rnd(2,m);b=rnd(2,Math.max(m,5));return{t:`${a} × ${b}`,v:a*b};
+    case '/':b=rnd(2,m);c=rnd(2,Math.max(m,5));return{t:`${b*c} ÷ ${b}`,v:c};
+    case 'sq':a=rnd(4,Math.max(6,m+3));return{t:`${a}²`,v:a*a};
+    default:a=rnd(2,m);b=rnd(2,9);c=rnd(1,M/2|0);return{t:`${a} × ${b} + ${c}`,v:a*b+c};
+  }
+}
+const GAMES={
+ snap:{name:'SNAPSHOT',icon:'house',col:'#ff8ad0',scale:6,trials:5,failMs:2400,
+  blurb:'Photo recall',
+  how:'A picture flashes on screen. Take a mental photo, then answer questions about what was where and what color. More things and less time as you climb.',
+  trial(run,area,done){
+    const n=Math.min(11,2+run.lvl),names=shuffle(Object.keys(SPR)).slice(0,n),slots=shuffle([...Array(12).keys()]).slice(0,n);
+    const items=names.map((t,i)=>({t,c:pick(COLS),slot:slots[i]}));
+    const ms=Math.max(2200,(2000+n*800)*Math.pow(.96,run.lvl));
+    const scene=`<div class="scene">${[...Array(12)].map((_,i)=>{const it=items.find(x=>x.slot===i);return `<div class="slot">${it?`<img src="${spriteURL(it.t,it.c.h,9)}" alt="">`:''}</div>`}).join('')}</div>`;
+    area.innerHTML=`<div class="prompt">TAKE A MENTAL PHOTO</div>${scene}<div class="timebar"><i style="animation-duration:${ms}ms"></i></div>`;
+    const qs=makeQs(items,run.lvl<3?2:3);let qi=0,all=true;
+    const nextQ=()=>{
+      if(qi>=qs.length){area.innerHTML=`<div class="prompt">${all?'PERFECT RECALL':'HERE IS WHAT IT WAS'}</div>${scene}`;return done(all,area.querySelector('.scene'))}
+      const q=qs[qi++];
+      ask(area,`<div class="lbl">QUESTION ${qi} OF ${qs.length}</div>${q.q}`,q.opts,2,ok=>{if(!ok)all=false;ok?sfx.tick():beep(200,.12,'sawtooth',.04);T(nextQ,ok?450:1200)})};
+    T(nextQ,ms)}},
+ grid:{name:'GRID FLASH',icon:'gem',col:'#59b7ff',scale:6,trials:10,
+  blurb:'Pattern memory',
+  how:'Tiles light up for a moment. When they go dark, tap every tile that was lit. Each hit adds a tile.',
+  trial(run,area,done){
+    const k=3+run.lvl,n=Math.min(7,Math.max(3,Math.ceil(Math.sqrt(k*2.2)))),set=new Set(shuffle([...Array(n*n).keys()]).slice(0,k));
+    const ms=Math.max(700,(900+k*130)*Math.pow(.97,run.lvl));
+    area.innerHTML=`<div class="prompt">MEMORIZE</div><div class="grid" style="--n:${n}">${[...Array(n*n)].map((_,i)=>`<button class="cell${set.has(i)?' lit':''}" data-i="${i}" disabled></button>`).join('')}</div><div class="timebar"><i style="animation-duration:${ms}ms"></i></div>`;
+    const g=area.querySelector('.grid'),cells=[...g.children],picks=new Set();let fin=false;
+    T(()=>{cells.forEach(c=>{c.classList.remove('lit');c.disabled=false});area.querySelector('.prompt').textContent=`TAP THE ${k} TILES`;
+      g.onclick=e=>{const c=e.target.closest('.cell');if(!c||fin)return;const i=+c.dataset.i;
+        if(picks.has(i)){picks.delete(i);c.classList.remove('pick')}else{picks.add(i);c.classList.add('pick');sfx.tick()}
+        if(picks.size===k){fin=true;let ok=true;
+          cells.forEach((c,j)=>{c.disabled=true;c.classList.remove('pick');if(picks.has(j)&&set.has(j))c.classList.add('ok');else if(picks.has(j)){c.classList.add('bad');ok=false}else if(set.has(j)){c.classList.add('miss');ok=false}});
+          done(ok,g)}}},ms)}},
+ seq:{name:'SEQUENCE',icon:'bolt',col:'#ffc94a',scale:6,trials:8,
+  blurb:'Order memory',
+  how:'Tiles flash one after another. Tap them back in the same order. The chain gets one longer every time you nail it.',
+  trial(run,area,done){
+    const len=2+run.lvl,n=run.lvl<4?3:4,seq=[];while(seq.length<len){const c=rnd(0,n*n-1);if(c!==seq[seq.length-1])seq.push(c)}
+    const step=Math.max(320,620-run.lvl*25);
+    area.innerHTML=`<div class="prompt">WATCH</div><div class="grid" style="--n:${n}">${[...Array(n*n)].map((_,i)=>`<button class="cell" data-i="${i}" disabled></button>`).join('')}</div><div class="hint">${len} steps</div>`;
+    const g=area.querySelector('.grid'),cells=[...g.children];let pos=0,fin=false;
+    const flash=(i,cls,ms)=>{cells[i].classList.add(cls);T(()=>cells[i].classList.remove(cls),ms)};
+    seq.forEach((c,i)=>T(()=>{flash(c,'lit',step*.65);sfx.tone(c)},500+i*step));
+    T(()=>{cells.forEach(c=>c.disabled=false);area.querySelector('.prompt').textContent='YOUR TURN';
+      g.onclick=e=>{const c=e.target.closest('.cell');if(!c||fin)return;const i=+c.dataset.i;
+        if(i===seq[pos]){pos++;flash(i,'ok',200);sfx.tone(i);if(pos===len){fin=true;done(true,g)}}
+        else{fin=true;c.classList.add('bad');cells[seq[pos]].classList.add('miss');done(false,g)}}},500+len*step+150)}},
+ digits:{name:'NUMBER FLASH',icon:'key',col:'#3ed6b5',scale:6,trials:8,
+  blurb:'Digit span',
+  how:'A number appears, then vanishes. Type it back from memory. One digit longer each time you get it right.',
+  trial(run,area,done){
+    const len=3+run.lvl;let s='';for(let i=0;i<len;i++)s+=rnd(0,9);
+    const ms=Math.max(900,(500+len*380)*Math.pow(.97,run.lvl));
+    area.innerHTML=`<div class="prompt">MEMORIZE</div><div class="digits">${s}</div><div class="timebar"><i style="animation-duration:${ms}ms"></i></div>`;
+    T(()=>{area.innerHTML=`<div class="prompt">TYPE THE ${len} DIGITS</div><div class="digits" id="rev">&nbsp;</div><input id="ans" class="inp" inputmode="numeric" autocomplete="off" maxlength="${len}"><div class="hint">it submits when you reach ${len} digits</div>`;
+      const inp=$('#ans');inp.focus();area.onclick=()=>{const a=$('#ans');if(a&&!a.disabled)a.focus()};let fin=false;
+      inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');if(fin||inp.value.length<len)return;fin=true;inp.disabled=true;const v=inp.value;
+        $('#rev').innerHTML=[...s].map((d,i)=>`<span class="${v[i]===d?'ok':'bad'}">${d}</span>`).join('');done(v===s,inp)}},ms)}},
+ math:{name:'MATH RUSH',icon:'star',col:'#ff6b5e',scale:16,time:90,fast:true,
+  blurb:'Speed arithmetic',
+  how:'90 seconds. Type each answer as fast as you can. Every correct answer makes the next one harder, and the numbers grow fast. Press ENTER to give up on one, which costs a heart.',
+  trial(run,area,done){
+    const p=mathProblem(run.lvl);
+    area.innerHTML=`<div class="prompt">SOLVE</div><div class="problem">${p.t}</div><input id="ans" class="inp" inputmode="numeric" autocomplete="off" maxlength="9"><div class="hint">correct answers register on their own · ENTER skips (costs a heart)</div>`;
+    const inp=$('#ans');inp.focus();area.onclick=()=>{const a=$('#ans');if(a&&!a.disabled)a.focus()};let fin=false;
+    inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');if(!fin&&inp.value!==''&&+inp.value===p.v){fin=true;inp.disabled=true;done(true,inp)}};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!fin){fin=true;inp.disabled=true;area.querySelector('.problem').innerHTML=`${p.t} = <span class="gold">${p.v}</span>`;done(false,inp)}}}},
+ nback:{name:'N-BACK',icon:'ghost',col:'#a77bff',scale:5,trials:3,failMs:1800,
+  blurb:'Working memory',
+  how:'A tile lights up, again and again. Press SPACE whenever the tile is in the same place it was N steps earlier. Three rounds. N goes up as you improve.',
+  trial(run,area,done){
+    const L=run.lvl,n=1+Math.floor((L-1)/2),gap=L%2?2400:1800,total=14+n,M=5;
+    const matchIdx=new Set(shuffle([...Array(total-n).keys()].map(i=>i+n)).slice(0,M)),seq=[];
+    for(let i=0;i<total;i++){if(matchIdx.has(i))seq.push(seq[i-n]);else{let c;do{c=rnd(0,8)}while(i>=n&&c===seq[i-n]);seq.push(c)}}
+    area.innerHTML=`<div class="prompt">${n}-BACK · SAME TILE AS ${n} STEP${n>1?'S':''} AGO?</div><div class="grid" style="--n:3">${[...Array(9)].map(()=>'<button class="cell" disabled></button>').join('')}</div><div class="hint" id="nbc">get ready</div><button class="btn" id="nbm">MATCH <kbd>SPACE</kbd></button>`;
+    const cells=[...area.querySelectorAll('.cell')],btn=$('#nbm');let i=-1,pressed=false,hits=0,fa=0;
+    const press=()=>{if(pressed||i<0||i>=total)return;pressed=true;const [x,y]=center(btn);
+      if(matchIdx.has(i)){hits++;sfx.tick();floatText('HIT',x,y-30,'var(--teal)')}else{fa++;beep(200,.12,'sawtooth',.04);floatText('NOPE',x,y-30,'var(--coral)')}};
+    btn.onclick=press;keyH=e=>{if(e.key===' '){e.preventDefault();press()}};
+    const step=()=>{i++;
+      if(i>=total){keyH=null;const sc=(hits-fa)/M;area.querySelector('.prompt').textContent=`HITS ${hits}/${M} · FALSE ALARMS ${fa}`;return done(sc>=.8?true:sc<.4?false:'hold',area.querySelector('.grid'))}
+      pressed=false;$('#nbc').textContent=`${i+1} / ${total}`;cells[seq[i]].classList.add('lit');T(()=>cells[seq[i]].classList.remove('lit'),600);T(step,gap)};
+    T(step,900)}}
+};
+const ORDER=['snap','grid','seq','digits','math','nback'];
+
+/* ---------- run controller ---------- */
+function startRun(id,chain){reset();const G=GAMES[id],gs=S.games[id]||(S.games[id]={lvl:1,best:0,skill:0,plays:0});
+  run={id,G,lvl:Math.max(1,gs.lvl),peak:0,hearts:3,n:0,xp:0,combo:0,chain,left:G.time||0,started:false};
+  show(`<div class="run"><div class="runbar panel"><button class="btn ghost sm" data-a="home">QUIT</button><div class="rname">${G.name}</div>
+    <div class="rstat">LEVEL <span id="rlvl" class="gold"></span></div><div id="rhearts"></div><div class="rstat" id="rprog"></div><div class="rstat teal">+<span id="rxp">0</span> XP</div></div>
+    <div id="area" class="panel area"></div></div>`);
+  runHud();
+  $('#area').innerHTML=`<img class="hero" src="${spriteURL(G.icon,G.col)}" alt=""><h2>${G.name}</h2><p class="how">${G.how}</p><div class="lbl">YOU START AT LEVEL ${run.lvl} · 3 HEARTS</div><button class="btn" data-a="go">START <kbd>ENTER</kbd></button>`;
+  keyH=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ACT.go()}};
+}
+function runHud(){if(!run)return;$('#rlvl').textContent=run.lvl;$('#rxp').textContent=run.xp;
+  $('#rhearts').innerHTML=[0,1,2].map(i=>`<img src="${i<run.hearts?HEART:HEART0}" alt="">`).join('');
+  $('#rprog').textContent=run.G.time?Math.max(0,Math.ceil(run.left))+'s':`${Math.min(run.n,run.G.trials)}/${run.G.trials}`;
+  $('#combo').textContent=run.combo>1?`COMBO x${run.combo}`:''}
+ACT.go=()=>{if(!run||run.started)return;run.started=true;keyH=null;
+  if(run.G.time)intervals.push(setInterval(()=>{run.left-=.1;if(run.left<=0)finishRun();else runHud()},100));
+  nextTrial()};
+function nextTrial(){if(!run)return;
+  if(run.hearts<=0||(run.G.trials&&run.n>=run.G.trials))return finishRun();
+  run.n++;runHud();keyH=null;run.G.trial(run,$('#area'),result)}
+function result(r,el){if(!run)return;const [x,y]=center(el||$('#area'));
+  if(r===true){run.combo++;const gain=Math.round(10*run.lvl*(1+Math.min(run.combo,10)*.1));run.xp+=gain;run.peak=Math.max(run.peak,run.lvl);run.lvl++;
+    sfx.ok(run.combo);burst(x,y);floatText('+'+gain+' XP',x,y-40)}
+  else if(r===false){run.combo=0;run.hearts--;run.lvl=Math.max(1,run.lvl-1);sfx.bad();shake()}
+  else floatText('CLOSE · SAME LEVEL',x,y-40,'var(--sky)');
+  runHud();
+  T(nextTrial,r===false?(run.G.failMs||(run.G.fast?700:1400)):(run.G.fast?140:750))}
+function finishRun(){const r=run;reset();run=null;const gs=S.games[r.id],before=brainScore(),lvBefore=plevel(),today=dayKey();
+  const newBest=r.peak>gs.best;gs.best=Math.max(gs.best,r.peak);gs.lvl=Math.max(1,r.lvl-1);
+  gs.skill=gs.plays?+(gs.skill*.6+r.peak*.4).toFixed(2):r.peak;gs.plays++;
+  if(S.daily.date!==today)S.daily={date:today,done:[]};
+  if(!S.daily.done.includes(r.id))S.daily.done.push(r.id);
+  let streakUp=false,bonus=0;
+  if(S.daily.done.length>=ORDER.length&&S.lastDaily!==today){S.streak=S.lastDaily===dayAdd(-1)?S.streak+1:1;S.lastDaily=today;
+    S.bestStreak=Math.max(S.bestStreak,S.streak);if(!S.doneDays.includes(today))S.doneDays.push(today);streakUp=true;bonus=250}
+  S.xp+=r.xp+bonus;const after=brainScore();S.history[today]=after;save();hud();
+  const lvAfter=plevel(),left=ORDER.filter(g=>!S.daily.done.includes(g)),d=after-before;
+  const primary=r.chain&&left.length?`<button class="btn" data-a="next:${left[0]}">NEXT: ${GAMES[left[0]].name} <kbd>ENTER</kbd></button>`:`<button class="btn" data-a="play:${r.id}">PLAY AGAIN <kbd>ENTER</kbd></button>`;
+  show(`<div class="panel area">
+    <h2>${r.hearts<=0?'OUT OF HEARTS':GAMES[r.id].name+' COMPLETE'}</h2>
+    <div class="statrow">
+      <div><div class="big">${r.peak||'0'}</div><div class="lbl">PEAK LEVEL${newBest?' · NEW BEST':' · BEST '+gs.best}</div></div>
+      <div><div class="big gold">+${r.xp+bonus}</div><div class="lbl">XP EARNED</div></div>
+      <div><div class="big teal">${after}</div><div class="lbl">BRAIN SCORE ${d>0?'▲ '+d:d<0?'▼ '+(-d):'· NO CHANGE'}</div></div>
+    </div>
+    ${lvAfter>lvBefore?`<div class="banner">LEVEL UP · LV ${lvAfter} · ${rank(lvAfter)}</div>`:''}
+    ${streakUp?`<div class="banner fire"><img src="${FLAME_URL}" alt="">DAILY TRAINING DONE · ${S.streak} DAY STREAK · +250 XP</div>`:''}
+    ${r.chain&&left.length?`<div class="lbl">${left.length} OF ${ORDER.length} GAMES LEFT TODAY</div>`:''}
+    <div class="row"><button class="btn ghost" data-a="home">HOME</button>${primary}</div></div>`);
+  if(lvAfter>lvBefore||streakUp||newBest){sfx.level();const [x,y]=center();burst(x,y,50);burst(x-200,y,25);burst(x+200,y,25)}
+  keyH=e=>{if(e.key==='Enter'){e.preventDefault();$('#stage .btn:not(.ghost)').click()}};
+}
+ACT.play=id=>startRun(id,false);
+ACT.next=id=>startRun(id,true);
+ACT.daily=()=>{const today=dayKey(),done=S.daily.date===today?S.daily.done:[],left=ORDER.filter(g=>!done.includes(g));if(left.length)startRun(left[0],true)};
+
+/* ---------- home ---------- */
+function home(){reset();run=null;iq=null;hud();
+  const today=dayKey(),done=S.daily.date===today?S.daily.done:[],left=ORDER.filter(g=>!done.includes(g)),lv=plevel(),last=S.iq[S.iq.length-1];
+  const week=[-6,-5,-4,-3,-2,-1,0].map(o=>{const k=dayAdd(o),d=new Date();d.setDate(d.getDate()+o);
+    return `<div class="${o===0?'now':''}"><i class="${S.doneDays.includes(k)?'full':k in S.history?'part':''}"></i>${'SMTWTFS'[d.getDay()]}</div>`}).join('');
+  show(`<div class="home">
+   <section class="panel side">
+     <img class="mascot" src="${MASCOT}" alt="Pixel brain mascot">
+     <div class="rank">LV ${lv} · ${rank(lv)}</div>
+     <div class="big teal">${brainScore()}</div><div class="lbl">BRAIN SCORE · OUT OF 1000</div>
+     <canvas id="spark" width="252" height="60"></canvas>
+     <div class="week">${week}</div>
+     <div class="lbl">${streak()} DAY STREAK · BEST ${S.bestStreak}</div>
+   </section>
+   <section class="main">
+     <button class="btn daily" data-a="daily"${left.length?'':' disabled'}>
+       <span>${left.length?(done.length?'CONTINUE':'START')+' DAILY TRAINING':'DAILY TRAINING DONE'}<small>${left.length?`${left.length} of ${ORDER.length} games left · about ${left.length*2} minutes`:'Streak is safe. Free play below, or come back tomorrow.'}</small></span>
+       ${left.length?'<kbd>ENTER</kbd>':''}
+     </button>
+     <div class="tiles">${ORDER.map(id=>{const G=GAMES[id],g=S.games[id];
+       return `<button class="tile${done.includes(id)?' done':''}" data-a="play:${id}"><img src="${spriteURL(G.icon,G.col,6)}" alt=""><b>${G.name}</b><span>${G.blurb}</span><span>${g&&g.plays?'Best level '+g.best:'Not played yet'}</span></button>`}).join('')}</div>
+     <button class="tile wide" data-a="iq"><img src="${spriteURL('crown','#ffc94a',6)}" alt=""><div><b>REASONING TEST</b><br><span>24 published pattern puzzles, about 10 minutes, scored against 1,501 adults. Once every 3 months. ${last?`Last result ${last.iq} on ${last.d}.`:'Not taken yet.'}</span></div></button>
+     <div class="foot"><button class="link" data-a="wipe">RESET ALL PROGRESS</button></div>
+   </section></div>`);
+  const c=$('#spark').getContext('2d'),keys=Object.keys(S.history).sort().slice(-14),mx=Math.max(100,...keys.map(k=>S.history[k]));
+  keys.forEach((k,i)=>{const h=Math.max(4,Math.round(S.history[k]/mx*52/4)*4);c.fillStyle=i===keys.length-1?'#3ed6b5':'#322a5c';c.fillRect(4+i*18,60-h,14,h)});
+  if(!keys.length){c.fillStyle='#9d93c4';c.font='16px VT323, monospace';c.fillText('Play a game to start your chart',22,35)}
+  keyH=e=>{if(e.key==='Enter'){e.preventDefault();ACT.daily()}};
+}
+ACT.home=()=>home();
+ACT.wipe=(_,b)=>{if(b.dataset.sure){S=DEF();save();home()}else{b.dataset.sure=1;b.textContent='SURE? CLICK AGAIN TO ERASE EVERYTHING';b.style.color='var(--coral)'}};
+
+/* ---------- IQ test ----------
+   Built like a Wechsler-type battery: ten subtests in four areas (verbal, reasoning, working
+   memory, speed). Items get harder, each has a time limit, a subtest stops after three misses in a
+   row, and there is no feedback. Each raw score becomes a scaled score (mean 10, SD 3); sums of
+   scaled scores become index scores and the full-scale score (mean 100, SD 15).
+   The means and SDs below are design assumptions, NOT norms from real people. All items are original. */
+const MC=['#ff6b5e','#59b7ff','#ffc94a'];
+function tile(draw){const cv=document.createElement('canvas');cv.width=cv.height=96;const c=cv.getContext('2d');c.fillStyle='#322a5c';c.fillRect(0,0,96,96);draw(c);return cv.toDataURL()}
+function drawShape(c,shape,x,y,r,col,fill){c.beginPath();
+  if(shape===0)c.arc(x,y,r,0,7);else if(shape===1)c.rect(x-r,y-r,2*r,2*r);
+  else if(shape===2){c.moveTo(x,y-r);c.lineTo(x+r,y+r);c.lineTo(x-r,y+r);c.closePath()}
+  else{c.moveTo(x,y-r-2);c.lineTo(x+r+2,y);c.lineTo(x,y+r+2);c.lineTo(x-r-2,y);c.closePath()}
+  if(fill===0){c.fillStyle=col;c.fill()}else{c.lineWidth=4;c.strokeStyle=col;c.stroke();if(fill===2){c.fillStyle=col;c.fillRect(x-3,y-3,6,6)}}}
+const cellURL=a=>tile(c=>{const gap=30,x0=48-(a.count-1)*gap/2;for(let i=0;i<a.count;i++)drawShape(c,a.shape,x0+i*gap,48,10,MC[a.color],a.fill)});
+const matrixQ=cells=>`Which tile completes the pattern?<div class="matrix">${cells.map((u,i)=>i===8?'<div class="qm">?</div>':`<img src="${u}" alt="">`).join('')}</div>`;
+function matrixItem(d){
+  const A=['shape','count','color','fill'],vals={shape:shuffle([0,1,2,3]).slice(0,3),count:shuffle([1,2,3]),color:shuffle([0,1,2]),fill:shuffle([0,1,2])};
+  const nVar=d<=2?1:d<=4?2:d<=6?3:4,rule={};
+  shuffle(A).slice(0,nVar).forEach((a,i)=>{rule[a]=d<=4?(i%2?'col':'row'):pick([1,2])});
+  const val=(a,r,c)=>{const k=rule[a];return vals[a][k==='row'?r:k==='col'?c:k?(r+c*k)%3:0]};
+  const cell=(r,c)=>{const o={};A.forEach(a=>o[a]=val(a,r,c));return o};
+  const ans=cell(2,2),key=o=>A.map(k=>o[k]).join(),seen=new Set([key(ans)]),ds=[];let guard=0;
+  while(ds.length<5&&guard++<500){const o={...ans};shuffle(A).slice(0,rnd(1,2)).forEach(k=>{o[k]=pick(vals[k])});if(!seen.has(key(o))){seen.add(key(o));ds.push(o)}}
+  const cells=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)cells.push(cellURL(cell(r,c)));
+  return{q:matrixQ(cells),cols:6,opts:shuffle([{o:ans,ok:true},...ds.map(o=>({o}))]).map(x=>({html:`<img src="${cellURL(x.o)}" alt="">`,ok:!!x.ok,tall:true}))};
+}
+/* Matrices where the third tile is the first two laid over each other: everything (or), only what
+   differs (xor), only what they share (and). */
+const SEG=[[14,14,82,14],[14,82,82,82],[14,14,14,82],[82,14,82,82],[14,14,82,82],[82,14,14,82],[48,14,48,82],[14,48,82,48]];
+const maskURL=m=>tile(c=>{c.strokeStyle='#ffc94a';c.lineWidth=6;c.lineCap='square';SEG.forEach((s,i)=>{if(m>>i&1){c.beginPath();c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);c.stroke()}})});
+function overlayItem(op){const f=(a,b)=>op==='or'?a|b:op==='xor'?a^b:a&b,bits=m=>{let n=0;for(;m;m>>=1)n+=m&1;return n};
+  for(;;){const rows=[0,1,2].map(()=>{const a=rnd(1,254),b=rnd(1,254);return[a,b,f(a,b)]});
+    if(rows.some(r=>!r[2]||!(r[0]&r[1])||r[2]===r[0]||r[2]===r[1]||r[0]===r[1]||bits(r[0])<2||bits(r[1])<2||bits(r[0])>5||bits(r[1])>5))continue;
+    const[a,b,ans]=rows[2],cand=new Set([a|b,a^b,a&b,a,b,ans^1<<rnd(0,7),ans^1<<rnd(0,7),ans^1<<rnd(0,7),(a|b)^1<<rnd(0,7)]);cand.delete(ans);cand.delete(0);
+    if(cand.size<5)continue;
+    return{q:matrixQ(rows.flat().map(maskURL)),cols:6,opts:shuffle([ans,...shuffle([...cand]).slice(0,5)]).map(m=>({html:`<img src="${maskURL(m)}" alt="">`,ok:m===ans,tall:true}))}}
+}
+const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function seriesItem(d){let s=[],letters=false;const a=rnd(1,9);
+  switch(d){
+    case 1:{const k=rnd(2,9);s=[0,1,2,3,4,5].map(i=>a+k*i);break}
+    case 2:{const k=pick([2,3]),b=rnd(1,4);s=[0,1,2,3,4,5].map(i=>b*k**i);break}
+    case 3:{const p=rnd(2,6),q=rnd(7,12);let v=a;s=[v];for(let i=0;i<5;i++){v+=i%2?q:p;s.push(v)}break}
+    case 4:{const k=rnd(2,4),o=rnd(0,25-5*k);s=[0,1,2,3,4,5].map(i=>o+k*i);letters=true;break}
+    case 5:{const c=rnd(0,5),o=rnd(1,4);s=[0,1,2,3,4,5].map(i=>(i+o)**2+c);break}
+    case 6:{s=[rnd(1,5),rnd(2,7)];while(s.length<7)s.push(s[s.length-1]+s[s.length-2]);break}
+    case 7:{let v=a,dd=rnd(1,4);const inc=rnd(2,4);s=[v];for(let i=0;i<5;i++){v+=dd;dd+=inc;s.push(v)}break}
+    case 8:{const o=rnd(0,3),e=rnd(22,25),k=rnd(1,2);s=[0,1,2,3,4,5,6].map(i=>i%2?e-k*(i-1)/2:o+k*i/2);letters=true;break}
+    case 9:{const k=pick([-1,1,3]);let v=rnd(2,5);s=[v];for(let i=0;i<5;i++){v=v*2+k;s.push(v)}break}
+    case 10:{const p=rnd(3,7),b=rnd(1,3);for(let i=0;i<4;i++){s.push(a+p*i);s.push(b*2**i)}break}
+    case 11:{let v=a,dd=rnd(1,3);s=[v];for(let i=0;i<5;i++){v+=dd;dd*=2;s.push(v)}break}
+    default:{const o=rnd(1,2),c=rnd(0,3);s=[0,1,2,3,4].map(i=>(i+o)**3+c)}
+  }
+  const ans=s[s.length-1],last=s[s.length-2],dl=Math.abs(ans-last)||1,lim=letters?25:1e9;
+  const cand=shuffle([ans+1,ans-1,ans+2,ans-2,ans+dl,ans-Math.ceil(dl/2),ans+10,ans-10,last+1,ans*2-last+1]).filter((v,i,arr)=>v>=(letters?0:1)&&v<=lim&&v!==ans&&arr.indexOf(v)===i).slice(0,4);
+  for(let x=letters?0:ans+3;cand.length<4;x++)if(x!==ans&&!cand.includes(x))cand.push(x);
+  const f=v=>letters?LET[v]:String(v);
+  return{q:`What comes next?<div class="series">${s.slice(0,-1).map(f).join(' · ')} · <b>?</b></div>`,cols:5,opts:shuffle([ans,...cand]).map(v=>({html:f(v),ok:v===ans}))};
+}
+const rot=(cells,k)=>{let r=cells;for(let i=0;i<k;i++)r=r.map(([x,y])=>[-y,x]);return r};
+const norm=cells=>{const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));return cells.map(([x,y])=>[x-mx,y-my]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(c=>c.join()).join(';')};
+function polyURL(key,col){const cells=key.split(';').map(s=>s.split(',').map(Number)),w=Math.max(...cells.map(c=>c[0]))+1,h=Math.max(...cells.map(c=>c[1]))+1,u=Math.floor(84/Math.max(w,h,4));
+  return tile(c=>{const ox=Math.round((96-w*u)/2),oy=Math.round((96-h*u)/2);cells.forEach(([x,y])=>{c.fillStyle='#0d0a1c';c.fillRect(ox+x*u,oy+y*u,u,u);c.fillStyle=col;c.fillRect(ox+x*u+2,oy+y*u+2,u-4,u-4)})})}
+function rotItem(d){const n=Math.min(10,4+Math.ceil(d*.6));
+  for(;;){const cells=[[0,0]],has=(x,y)=>cells.some(c=>c[0]===x&&c[1]===y);
+    while(cells.length<n){const [x,y]=pick(cells),[dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]);if(!has(x+dx,y+dy))cells.push([x+dx,y+dy])}
+    const rots=[0,1,2,3].map(k=>norm(rot(cells,k))),mir=cells.map(([x,y])=>[-x,y]),mrots=[0,1,2,3].map(k=>norm(rot(mir,k)));
+    if(new Set(rots).size<4||mrots.includes(rots[0]))continue;
+    const good=rots[rnd(1,3)],bad=shuffle(mrots).slice(0,3);
+    return{q:`Which one is the gold shape turned around? The others are mirror images.<img class="ref" src="${polyURL(rots[0],'#ffc94a')}" alt="">`,cols:4,
+      opts:shuffle([good,...bad]).map(k=>({html:`<img src="${polyURL(k,'#59b7ff')}" alt="">`,ok:k===good,tall:true}))}}
+}
+
+/* Verbal banks: two alternatives per difficulty step, easiest first, so a retake differs. */
+// [first, second, best answer (2 points), true but shallow (1 point), wrong, wrong, wrong]
+const SIM=[
+ [['an apple','a pear','Both are fruit','Both have skin','Both are red','Both grow underground','Both are vegetables'],['a shirt','a sock','Both are clothing','Both are made of cloth','Both come in pairs','Both have buttons','Both are worn on the feet']],
+ [['a car','a bicycle','Both are vehicles','Both have wheels','Both have engines','Both need fuel','Both have four seats'],['a dog','a sparrow','Both are animals','Both are alive','Both are pets','Both can fly','Both have four legs']],
+ [['a piano','a drum','Both are musical instruments','Both make sound','Both have strings','Both are blown into','Both have keys']],
+ [['a table','a bed','Both are furniture','Both have legs','Both are for sleeping','Both are made of metal','Both belong in a kitchen'],['a boat','a train','Both are means of transport','Both carry people','Both float','Both run on rails','Both have sails']],
+ [['an eye','a tongue','Both are sense organs','Both are parts of the head','Both let you see','Both are muscles','Both are bones'],['gold','iron','Both are metals','Both are dug from the ground','Both are precious','Both rust','Both are magnetic']],
+ [['a metre','a kilogram','Both are units of measurement','Both are used in science','Both measure length','Both measure weight','Both are imperial units'],['a thermometer','a clock','Both are instruments that measure','Both have numbers on them','Both measure time','Both measure heat','Both need batteries']],
+ [['a photograph','a diary','Both keep a record of the past','Both are personal keepsakes','Both are written','Both need a camera','Both are pictures'],['a map','a recipe','Both are guides to follow','Both are printed','Both show roads','Both list ingredients','Both are books']],
+ [['laughter','tears','Both express emotion','Both come from the face','Both show happiness','Both are sounds','Both are liquids'],['applause','booing','Both express an audience\'s judgement','Both are noises','Both show approval','Both are done with the hands','Both are rude']],
+ [['a river','an artery','Both are channels that carry a flow','Both contain liquid','Both are parts of the body','Both run to the sea','Both are blue'],['a root','a foundation','Both anchor and support what is above','Both are underground','Both are made of concrete','Both take in water','Both grow']],
+ [['a recipe','sheet music','Both are instructions to be performed','Both are written on paper','Both are about food','Both are sung','Both are counted in beats'],['a seed','a blueprint','Both hold the plan of something not yet made','Both come before the finished thing','Both are planted','Both are drawn by architects','Both are tiny']],
+ [['a famine','a drought','Both are shortages of something needed to live','Both are disasters','Both are caused by floods','Both are diseases','Both mean a lack of rain'],['a debt','a promise','Both are obligations still to be met','Both involve another person','Both involve money','Both are written down','Both are illegal to break']],
+ [['censorship','a blindfold','Both block access to information','Both stop you seeing something','Both are punishments','Both are laws','Both are made of cloth'],['a vaccine','a rehearsal','Both prepare you with a safe version of the real thing','Both happen beforehand','Both are medical','Both happen on a stage','Both are painful']],
+ [['an echo','a shadow','Both are effects that cannot exist without their source','Both follow you','Both are sounds','Both need sunlight','Both are reflections in water'],['a ruin','a fossil','Both are surviving traces of the past','Both are old','Both are buildings','Both are bones','Both are found only in deserts']],
+ [['inflation','erosion','Both gradually wear something away','Both happen slowly','Both are about money','Both are caused by water','Both can be undone overnight'],['tradition','instinct','Both guide behaviour without fresh reasoning','Both are common','Both are taught at school','Both are carried in genes','Both are written down']],
+];
+// [word, meaning, four wrong meanings]
+const VOC=[
+ [['BEGIN','start','finish','wait','forget','carry'],['TINY','very small','very loud','very old','very fast','very heavy']],
+ [['RAPID','fast','wet','rough','late','noisy'],['ANCIENT','very old','very large','far away','sacred','broken']],
+ [['ASSIST','help','insist','attend','resist','watch'],['PURCHASE','buy','chase','carry','sell','search']],
+ [['FRAGILE','easily broken','very small','sweet-smelling','light in weight','easily bent'],['CONCEAL','hide','seal','admit','gather','cancel']],
+ [['RELUCTANT','unwilling','relaxed','unable','forgetful','repeated'],['ABUNDANT','plentiful','abandoned','bouncy','costly','scattered']],
+ [['HINDER','get in the way of','stay behind','hint at','make smaller','look back on'],['VIVID','bright and clear','alive','quick','empty','truthful']],
+ [['CANDID','frank','sweet','hidden','eligible','cautious'],['FRUGAL','careful with money','easily broken','fond of fruit','hard-working','poor']],
+ [['TANGIBLE','able to be touched','knotted','sharp-tasting','off the subject','able to be proved'],['NOVICE','beginner','short novel','warning','expert','newcomer to a town']],
+ [['METICULOUS','very careful about detail','very small','measured in metres','easily frightened','slow to decide'],['AMBIGUOUS','having more than one possible meaning','able to use both hands','very large','eager to succeed','walking slowly']],
+ [['EPHEMERAL','short-lived','delicate','imaginary','feminine','spreading widely'],['PRAGMATIC','practical','stubborn','automatic','pessimistic','talkative']],
+ [['UBIQUITOUS','found everywhere','unfair','doubtful','all-knowing','unique'],['TENACIOUS','persistent','nervous','thin','easily angered','tightly stretched']],
+ [['LACONIC','using few words','lazy','milky','lacking energy','mocking'],['MITIGATE','make less severe','move abroad','copy closely','take to court','make worse']],
+ [['OBSEQUIOUS','too eager to please','hard to see','following in order','out of date','stubbornly disobedient'],['EQUIVOCATE','avoid giving a clear answer','treat as equal','speak loudly','balance evenly','call back']],
+ [['PERFUNCTORY','done without care or interest','done perfectly','required by law','sweet-smelling','happening early'],['INCHOATE','just begun and not fully formed','disorderly','unable to speak clearly','burnt to ash','deeply rooted']],
+ [['PUSILLANIMOUS','timid and cowardly','generous','infected','argumentative','small in size'],['RECONDITE','little known; obscure','rebuilt','thoughtful','reconciled','hidden on purpose']],
+ [['TENDENTIOUS','pushing a particular point of view','likely to break','gentle','tedious','pretentious'],['LACHRYMOSE','tearful','milky','lacking courage','slow-moving','lavish']],
+];
+// [question, answer, three wrong answers]
+const INF=[
+ [['How many days are there in a week?','7','5','6','10'],['What colour do you get by mixing blue and yellow?','Green','Purple','Orange','Brown']],
+ [['Which month has the fewest days?','February','April','June','November'],['What is frozen water called?','Ice','Steam','Dew','Frost flower']],
+ [['On which continent is Egypt?','Africa','Asia','Europe','South America'],['Which ocean lies between Europe and North America?','Atlantic','Pacific','Indian','Arctic']],
+ [['Which gas must humans breathe to live?','Oxygen','Nitrogen','Hydrogen','Carbon dioxide'],['Which organ pumps blood around the body?','Heart','Lungs','Liver','Kidneys']],
+ [['Who wrote "Romeo and Juliet"?','William Shakespeare','Charles Dickens','Jane Austen','Geoffrey Chaucer'],['Who painted the Mona Lisa?','Leonardo da Vinci','Michelangelo','Raphael','Rembrandt']],
+ [['At sea level, water boils at how many degrees Celsius?','100','90','120','212'],['How many degrees are there in a right angle?','90','45','100','180']],
+ [['What is the capital of Japan?','Tokyo','Kyoto','Osaka','Seoul'],['What is the capital of Italy?','Rome','Milan','Venice','Naples']],
+ [['Which planet is closest to the Sun?','Mercury','Venus','Mars','Earth'],['Which is the largest planet in the Solar System?','Jupiter','Saturn','Neptune','Earth']],
+ [['In which year did the Second World War end?','1945','1918','1939','1950'],['Who was the first person to walk on the Moon?','Neil Armstrong','Yuri Gagarin','Buzz Aldrin','John Glenn']],
+ [['What does the Richter scale measure?','The strength of earthquakes','Wind speed','Sound level','Sea depth'],['Which blood cells carry oxygen?','Red blood cells','White blood cells','Platelets','Plasma cells']],
+ [['What is the chemical symbol for gold?','Au','Ag','Go','Gd'],['What is the chemical symbol for sodium?','Na','So','Sd','N']],
+ [['Who developed the theory of general relativity?','Albert Einstein','Isaac Newton','Niels Bohr','Galileo Galilei'],['Who proposed evolution by natural selection?','Charles Darwin','Gregor Mendel','Louis Pasteur','Carl Linnaeus']],
+ [['What is the capital of Australia?','Canberra','Sydney','Melbourne','Perth'],['What is the capital of Canada?','Ottawa','Toronto','Montreal','Vancouver']],
+ [['Which organ produces insulin?','Pancreas','Liver','Kidney','Spleen'],['Which vitamin does skin make in sunlight?','Vitamin D','Vitamin C','Vitamin A','Vitamin B12']],
+ [['Who wrote "Crime and Punishment"?','Fyodor Dostoevsky','Leo Tolstoy','Anton Chekhov','Ivan Turgenev'],['Which treaty formally ended the First World War?','Treaty of Versailles','Treaty of Vienna','Treaty of Westphalia','Treaty of Utrecht']],
+ [['Who formulated the uncertainty principle?','Werner Heisenberg','Erwin Schrödinger','Max Planck','Paul Dirac'],['Who wrote the "Critique of Pure Reason"?','Immanuel Kant','Friedrich Nietzsche','René Descartes','David Hume']],
+];
+const SYM=['◐','◑','◒','◓','◧','◨','◩','◪','⊕','⊗','⊞','⊠','△','▽','◁','▷','◇','☆','∞','≈','∴','⊥','∩','∪','Ω','Ψ','Σ','λ','π','Φ','¤','θ'];
+function arithItems(){const N=(a,b)=>rnd(a,b),P=(q,ans,t)=>({q,ans,t});let a,b,c,k;
+  return[
+   (a=N(3,9),b=N(2,9),P(`Sam has ${a} apples and is given ${b} more. How many apples does Sam have?`,a+b,30)),
+   (a=N(11,19),b=N(3,9),P(`You have ${a} coins and give away ${b}. How many are left?`,a-b,30)),
+   (a=N(3,6),b=N(4,9),P(`${a} boxes hold ${b} pens each. How many pens are there altogether?`,a*b,30)),
+   (a=N(3,6),b=N(4,9),P(`${a*b} sweets are shared equally among ${a} children. How many does each child get?`,b,30)),
+   (a=N(13,37),P(`A book costs ${a}. You pay with a 50 note. How much change do you get?`,50-a,40)),
+   (a=N(4,9)*10,b=N(3,6),P(`A car travels ${a} km every hour. How far does it go in ${b} and a half hours?`,a*b+a/2,45)),
+   (a=N(3,5),b=N(4,12),c=N(7,9),P(`${a} pencils cost ${a*b}. How much do ${c} pencils cost?`,b*c,45)),
+   ([a,b,c]=pick([[10,13,19],[8,15,22],[12,17,25],[9,14,25],[21,26,13]]),P(`What is the average of ${a}, ${b} and ${c}?`,(a+b+c)/3,45)),
+   ([a,b]=pick([[40,25],[60,15],[80,35],[120,20],[140,15],[60,45]]),P(`A coat costing ${a} is reduced by ${b}%. What is the new price?`,a*(100-b)/100,50)),
+   ([a,b,c]=pick([[4,6,8],[6,10,4],[3,12,9],[8,9,6],[5,12,10]]),P(`${a} workers finish a job in ${b} days. Working at the same rate, how many days would ${c} workers need?`,a*b/c,50)),
+   ([a,b,c]=pick([[3,2,40],[5,3,64],[4,3,56],[7,5,60],[5,4,81]]),P(`In a group, the ratio of adults to children is ${a} to ${b}. There are ${c} people. How many are children?`,c*b/(a+b),50)),
+   ([a,b,c]=pick([[100,10,99],[200,20,192],[400,50,300],[100,20,96],[300,10,297]]),P(`A price of ${a} rises by ${b}% and then falls by ${b}%. What is the price now?`,c,60)),
+   ([a,b,c]=pick([[12,15,80],[18,15,120],[21,35,60],[27,45,60],[36,24,150]]),P(`${a} is ${b}% of what number?`,c,60)),
+   ([a,b,c]=pick([[3,6,2],[4,12,3],[6,12,4],[10,15,6],[12,24,8]]),P(`One pipe fills a tank in ${a} hours, another in ${b} hours. How many hours do they take together?`,c,60)),
+  ]}
+const mc5=(q,right,wrong,cols=1)=>({q,cols,opts:shuffle([{html:right,ok:true,pts:1},...wrong.map(w=>({html:w,pts:0}))])});
+const IXN={P:'REASONING',W:'WORKING MEMORY'};
+const SUBS=[
+ {id:'mat',name:'MATRIX REASONING',ix:'P',mean:8,sd:2.7,intro:'Each grid follows a rule across its rows and down its columns. Pick the tile that belongs in the empty corner. 14 puzzles, 45 seconds each.',
+  go:d=>mcRun(['a1','a2','a3','a4','or','a5','a6','or','a7','xor','a8','and','xor','xor'].map(k=>k[0]==='a'&&k.length===2?matrixItem(+k[1]):overlayItem(k)),45,d)},
+ {id:'ser',name:'SERIES',ix:'P',mean:6.5,sd:2.4,intro:'Find the rule in each row of numbers or letters and pick what comes next. 12 rows, 45 seconds each.',go:d=>mcRun([1,2,3,4,5,6,7,8,9,10,11,12].map(seriesItem),45,d)},
+ {id:'rot',name:'VISUAL PUZZLES',ix:'P',mean:6,sd:2.2,intro:'One of the four blue shapes is the gold shape turned around. The other three are mirror images. 10 shapes, 30 seconds each.',go:d=>mcRun([1,2,3,4,5,6,7,8,9,10].map(rotItem),30,d)},
+ {id:'span',name:'DIGIT SPAN',ix:'W',mean:16.5,sd:3.5,intro:'Digits appear one at a time. When they stop, type them back in the same order. The lists get longer. After that you will type lists backwards. Do not write anything down.',go:spanRun},
+];
+/* --- subtest runners: each calls done(raw score) --- */
+function mcRun(items,limit,done){let i=0,miss=0,raw=0;
+  const next=()=>{if(i>=items.length||miss>=3){iq.onTime=null;iq.left=null;return done(raw)}
+    const it=items[i];let open=true;iq.pos=`${i+1} / ${items.length}`;iq.left=it.t||limit;
+    const fin=p=>{if(!open)return;open=false;iq.onTime=null;iq.left=null;keyH=null;raw+=p;miss=p?0:miss+1;i++;sfx.tick();T(next,220)};
+    iq.onTime=()=>fin(0);iqHud();
+    ask($('#area'),it.q,it.opts,it.cols,(ok,b)=>{const o=it.opts[+b.dataset.i];fin(o.pts!=null?o.pts:ok?1:0)},false)};
+  next()}
+function askNum(area,qHTML,cb){area.innerHTML=`<div class="q">${qHTML}</div><form class="numf"><input class="num" inputmode="numeric" autocomplete="off" aria-label="Your answer"><button class="btn sm">OK <kbd>ENTER</kbd></button></form>`;
+  keyH=null;const inp=area.querySelector('input');inp.focus();
+  area.querySelector('form').onsubmit=e=>{e.preventDefault();const v=inp.value.replace(/[^0-9.]/g,'');if(v)cb(v)}}
+function arithRun(done){const items=arithItems();let i=0,miss=0,raw=0;
+  const next=()=>{if(i>=items.length||miss>=3){iq.onTime=null;iq.left=null;return done(raw)}
+    const it=items[i];let open=true;iq.pos=`${i+1} / ${items.length}`;iq.left=it.t;
+    const fin=ok=>{if(!open)return;open=false;iq.onTime=null;iq.left=null;raw+=ok?1:0;miss=ok?0:miss+1;i++;sfx.tick();$('#area').innerHTML='';T(next,220)};
+    iq.onTime=()=>fin(false);iqHud();askNum($('#area'),it.q,v=>fin(Math.abs(parseFloat(v)-it.ans)<1e-9))};
+  next()}
+function spanRun(done){let raw=0;iq.left=null;
+  const phase=(back,from,to,then)=>{let n=from,trial=0,fails=0;
+    const one=()=>{if(n>to)return then();iq.pos=(back?'BACKWARD ':'FORWARD ')+n;iqHud();
+      const ds=[];while(ds.length<n){const x=rnd(0,9);if(x!==ds[ds.length-1])ds.push(x)}
+      const area=$('#area');keyH=null;area.innerHTML='<div class="digit" aria-live="off"></div>';const el=area.firstChild;
+      ds.forEach((x,k)=>{T(()=>{el.textContent=x;sfx.tick()},500+k*1000);T(()=>{el.textContent=''},1300+k*1000)});
+      T(()=>askNum(area,back?'<span>Type the digits in <b class="gold">reverse</b> order</span>':'Type the digits in the same order',v=>{
+        const ok=v===(back?ds.slice().reverse():ds).join('');if(ok)raw++;else fails++;area.innerHTML='';
+        if(++trial===2){if(fails===2)return T(then,300);n++;trial=0;fails=0}T(one,400)}),500+n*1000)};
+    one()};
+  phase(false,3,9,()=>{keyH=null;$('#area').innerHTML=`<h2>NOW BACKWARDS</h2><p class="how">Type each list in reverse order. If you see 2 · 7 · 4, type 472.</p><button class="btn" id="go">START <kbd>ENTER</kbd></button>`;
+    const go=()=>{keyH=null;phase(true,2,8,()=>done(raw))};$('#go').onclick=go;keyH=e=>{if(e.key==='Enter'){e.preventDefault();go()}}})}
+function searchRun(done){let ok=0,bad=0;iq.left=90;
+  const next=()=>{const pool=shuffle(SYM),tg=pool.slice(0,2),hit=Math.random()<.5,row=shuffle(pool.slice(2,hit?6:7).concat(hit?[pick(tg)]:[]));iq.pos=`${ok+bad} DONE`;iqHud();
+    $('#area').innerHTML=`<div class="q">Is either gold symbol in the row?<div class="ss"><span class="tg">${tg.join(' ')}</span><span>${row.join(' ')}</span></div></div><div class="opts" style="--c:2"><button class="opt" data-v="1"><kbd>1</kbd>YES</button><button class="opt" data-v="0"><kbd>2</kbd>NO</button></div>`;
+    const ans=v=>{v===hit?ok++:bad++;next()};
+    $('#area').querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)ans(b.dataset.v==='1')};
+    keyH=e=>{const k=e.key.toLowerCase();if(k==='1'||k==='y'){e.preventDefault();ans(true)}else if(k==='2'||k==='n'){e.preventDefault();ans(false)}}};
+  iq.onTime=()=>{keyH=null;iq.left=null;done(Math.max(0,ok-bad))};next()}
+function codeRun(done){const key=shuffle(SYM).slice(0,9);let ok=0,n=0,cur=-1;iq.left=90;
+  $('#area').innerHTML=`<div class="key">${key.map((s,i)=>`<div>${s}<small>${i+1}</small></div>`).join('')}</div><div class="cur" id="cur"></div><div class="opts" style="--c:9">${key.map((_,i)=>`<button class="opt" style="min-width:0" data-v="${i}">${i+1}</button>`).join('')}</div>`;
+  const next=()=>{let x;do x=rnd(0,8);while(x===cur);cur=x;$('#cur').textContent=key[cur];iq.pos=`${n} DONE`;iqHud()};
+  const ans=v=>{n++;if(v===cur)ok++;next()};
+  $('#area').querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)ans(+b.dataset.v)};
+  keyH=e=>{const v=+e.key-1;if(v>=0&&v<9){e.preventDefault();ans(v)}};
+  iq.onTime=()=>{keyH=null;iq.left=null;done(ok)};next()}
+/* --- the session --- */
+const IQ_GAP=90;
+ACT.iq=()=>{reset();run=null;const last=S.iq[S.iq.length-1];let open=null;if(last){const d=new Date(last.d+'T12:00:00');d.setDate(d.getDate()+IQ_GAP);open=dayKey(d)}
+  if(last&&dayKey()<open)return show(`<div class="panel area"><img class="hero" src="${spriteURL('crown','#3a3266')}" alt=""><h2>IQ TEST LOCKED</h2>
+    <div class="big gold">${last.iq}</div><div class="lbl">YOUR RESULT ON ${last.d}</div>
+    <p class="how">Retaking a test soon after makes the score climb from practice, not ability, so this one opens once every 3 months. Your next sitting unlocks on <b class="gold">${open}</b>. Keep training in the meantime.</p>
+    <div class="row"><button class="btn" data-a="home">BACK</button></div></div>`);
+  show(`<div class="panel area"><img class="hero" src="${spriteURL('crown','#ffc94a')}" alt=""><h2>IQ TEST</h2>
+    <p class="how">Four parts, about 15 minutes: pattern grids, number and letter series, turned shapes and digit memory. Nothing depends on what you know, and every puzzle is generated fresh, so there is nothing to memorise. Questions get harder, each is timed, and a part ends after three misses in a row. You get no feedback until the end. Sit somewhere quiet, no paper.</p>
+    ${last?`<div class="lbl">LAST RESULT: ${last.iq} ON ${last.d}</div>`:''}
+    <div class="row"><button class="btn ghost" data-a="home">BACK</button><button class="btn" data-a="iqgo">BEGIN <kbd>ENTER</kbd></button></div></div>`);
+  keyH=e=>{if(e.key==='Enter'){e.preventDefault();ACT.iqgo()}}};
+ACT.iqgo=()=>{reset();iq={si:0,raw:{},left:null,onTime:null,pos:''};
+  show(`<div class="run"><div class="runbar panel"><button class="btn ghost sm" data-a="home">QUIT</button><div class="rname" id="iqs">IQ TEST</div><div class="rstat" id="iqn"></div><div class="rstat gold" id="iqt"></div></div><div id="area" class="panel area"></div></div>`);
+  intervals.push(setInterval(()=>{if(!iq||iq.left==null)return;iq.left--;iqHud();if(iq.left<=0){iq.left=null;const f=iq.onTime;iq.onTime=null;if(f)f()}},1000));iqSub()};
+function iqHud(){if(!iq||!$('#iqn'))return;$('#iqn').textContent=iq.pos;$('#iqt').textContent=iq.left==null?'':Math.floor(iq.left/60)+':'+String(iq.left%60).padStart(2,'0')}
+function iqSub(){if(iq.si>=SUBS.length)return iqEnd();const s=SUBS[iq.si];iq.pos='';iq.left=null;iq.onTime=null;$('#iqs').textContent=s.name;iqHud();
+  $('#area').innerHTML=`<div class="lbl">PART ${iq.si+1} OF ${SUBS.length} · ${IXN[s.ix]}</div><h2>${s.name}</h2><p class="how">${s.intro}</p><button class="btn" id="go">START <kbd>ENTER</kbd></button>`;
+  const go=()=>{keyH=null;s.go(raw=>{iq.raw[s.id]=raw;iq.si++;iqSub()})};$('#go').onclick=go;keyH=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+/* Sum of k scaled scores (each mean 10, SD 3) that correlate r with each other, as a standard score. */
+const composite=(ss,r)=>{const k=ss.length,z=(ss.reduce((a,b)=>a+b,0)-10*k)/(3*Math.sqrt(k+k*(k-1)*r));return Math.max(50,Math.min(150,Math.round(100+15*z)))};
+const pctile=q=>{const z=(q-100)/15,t=1/(1+.2316419*Math.abs(z)),p=1-Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return Math.max(1,Math.min(99,Math.round(100*(z>=0?p:1-p))))};
+const iqBand=q=>q>=130?'VERY SUPERIOR':q>=120?'SUPERIOR':q>=110?'HIGH AVERAGE':q>=90?'AVERAGE':q>=80?'LOW AVERAGE':q>=70?'BORDERLINE':'EXTREMELY LOW';
+function iqScore(raw){const ss={};SUBS.forEach(s=>ss[s.id]=Math.max(1,Math.min(19,Math.round(10+3*((raw[s.id]||0)-s.mean)/s.sd))));
+  const ix={};Object.keys(IXN).forEach(k=>ix[k]=composite(SUBS.filter(s=>s.ix===k).map(s=>ss[s.id]),.55));
+  return{ss,ix,fs:composite(SUBS.map(s=>ss[s.id]),.45)}}
+function iqEnd(){const raw=iq.raw;reset();iq=null;const r=iqScore(raw),lvBefore=plevel(),p=pctile(r.fs);
+  S.iq.push({d:dayKey(),iq:r.fs,ix:r.ix});S.xp+=600;save();hud();
+  show(`<div class="panel area"><h2>IQ ESTIMATE</h2>
+    <div class="big gold" style="font-size:56px">${r.fs}${r.fs>=150?'+':''}</div>
+    <div class="lbl">${r.fs<=50?'AT OR BELOW THE LOWEST SCORE THIS TEST CAN GIVE':r.fs>=150?'AT OR ABOVE THE HIGHEST SCORE THIS TEST CAN GIVE':`${iqBand(r.fs)} · LIKELY RANGE ${r.fs-9} TO ${r.fs+9} · HIGHER THAN ABOUT ${p} IN 100 PEOPLE`} · +600 XP</div>
+    <div class="statrow">${Object.keys(IXN).map(k=>`<div><div class="big">${r.ix[k]}</div><div class="lbl">${IXN[k]}</div></div>`).join('')}</div>
+    <div class="tbl">${SUBS.map(s=>`<span>${s.name}</span><span class="gold">${r.ss[s.id]}</span>`).join('')}</div>
+    <p class="how">Part scores run from 1 to 19 with 10 as average; the total uses 100 as average. The puzzle types are the ones that track general intelligence best, but the averages here are estimates, not measured on real people. Treat the number as a ballpark, and expect it to creep up with practice.</p>
+    ${plevel()>lvBefore?`<div class="banner">LEVEL UP · LV ${plevel()} · ${rank(plevel())}</div>`:''}
+    <div class="row"><button class="btn" data-a="home">HOME <kbd>ENTER</kbd></button></div></div>`);
+  sfx.level();const [x,y]=center();burst(x,y,50);
+  keyH=e=>{if(e.key==='Enter'){e.preventDefault();home()}}}
+
+/* ---------- boot ---------- */
+$('#hflame').src=FLAME_URL;
+home();
+</script>
+<script src="mars.js"></script>
+<script src="sandbox.js"></script>
+<script src="vendor/nerdamer/nerdamer.min.js"></script>
+<script src="maths.js"></script>
+<script src="study.js"></script>
+</body>
+</html>
